@@ -1,0 +1,14 @@
+# NVIDIA GPU override (requires nvidia-container-toolkit on the host)
+# Set in .env:
+#   WHISPER_BUILD_IMAGE=nvidia/cuda:12.4.1-devel-ubuntu22.04
+#   WHISPER_RUN_IMAGE=nvidia/cuda:12.4.1-runtime-ubuntu22.04
+#   WHISPER_CMAKE_FLAGS=-DGGML_CUDA=1
+services:
+  whisper:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

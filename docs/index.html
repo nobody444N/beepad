@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beepad — your Beeper inbox on a KaiOS keypad phone</title>
+<meta name="description" content="Beepad is an unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones: read and answer your WhatsApp, Instagram, Signal and Telegram chats on a keypad, with voice messages, photos and dictation.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Beepad — Beeper on a phone with buttons">
+<meta property="og:description" content="An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones.">
+<meta property="og:image" content="img/banner.png">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html" class="here">Overview</a>
+    <div class="sub">
+      <a href="#apps">The apps</a>
+      <a href="#where">What runs where</a>
+      <a href="#need">What you need</a>
+      <a href="#path">How it goes</a>
+    </div>
+    <a href="install.html">1 &middot; Install the server</a>
+    <a href="phone.html">2 &middot; Put it on the phone</a>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html">Messaging</a>
+    <a href="apps.html">The four extras</a>
+    <div class="lbl">Reference</div>
+    <a href="reference.html">Settings &amp; operations</a>
+  </nav>
+</aside>
+
+<div class="col">
+<header class="hero"><div class="hero-in">
+  <div>
+    <div class="eyebrow">Unofficial Beeper client &middot; KaiOS 2.5</div>
+    <h1>WhatsApp, Instagram and Signal on a phone with buttons.</h1>
+    <p class="sub">Keep the brick. Beepad is a self-hosted client that brings your <a href="https://www.beeper.com">Beeper</a> inbox to a keypad: every chat in one list, voice messages, photos, dictation. It needs a Beeper account — the bridges to WhatsApp and the rest are theirs, and messages travel through their servers.</p>
+    <a class="btn p" href="install.html">Start the tutorial</a>
+    <a class="btn s" href="beeper.html">See the app</a>
+    <div class="facts"><span><b>Built on</b> Beeper</span><span><b>Your machine</b> holds the keys</span><span><b>30–45 min</b> to deploy</span></div>
+  </div>
+  <figure>
+    <div class="device"><img class="screen" src="img/beeper-rooms.png" alt="All chats in one list on a KaiOS phone"></div>
+  </figure>
+</div></header>
+
+<main>
+<section id="apps" class="first">
+  <div class="num">What you install</div>
+  <h2>One messaging app, four small extras</h2>
+  <p class="lead">Beeper is the reason this exists. The rest came along because the screen was already there.</p>
+  <div class="cards">
+    <div><div class="ic"><img src="img/icons/beeper-128.png" alt=""><h4>Beeper</h4></div><p>Every chat in one list, end-to-end encrypted. Voice messages with transcription, photos with a zoomable viewer, dictation, emoji, attachments. <a href="beeper.html">Read more</a></p></div>
+    <div><div class="ic"><img src="img/icons/hermes-128.png" alt=""><h4>Hermes</h4></div><p>Talk or type to your own AI agent through any OpenAI-compatible API. <a href="apps.html#hermes">Configure</a></p></div>
+    <div><div class="ic"><img src="img/icons/vault-128.png" alt=""><h4>Vault</h4></div><p>Passwords and 2FA codes, encrypted at rest in a service of their own. <a href="apps.html#vault">Configure</a></p></div>
+    <div><div class="ic"><img src="img/icons/velibest-128.png" alt=""><h4>VeliBest</h4></div><p>Shared bikes near you, ranked, on a map your server draws. <a href="apps.html#velibest">Configure</a></p></div>
+    <div><div class="ic"><img src="img/icons/idfm-128.png" alt=""><h4>IDFM</h4></div><p>Paris-region transit: live departures, routes, stop maps. <a href="apps.html#idfm">Configure</a></p></div>
+  </div>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/beeper-chat.png" alt="A conversation" loading="lazy"></div><figcaption><b>Beeper</b>Bubbles, selection, long messages scroll.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/hermes-chat.png" alt="AI assistant" loading="lazy"></div><figcaption><b>Hermes</b>Ask by voice, listen to the answer.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/vault-totp.png" alt="2FA codes" loading="lazy"></div><figcaption><b>Vault</b>The secret never leaves the server.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/velibest-nearby.png" alt="Bike stations" loading="lazy"></div><figcaption><b>VeliBest</b>Distance, bearing, bikes, docks.</figcaption></figure>
+  </div>
+</section>
+
+<section id="where">
+  <div class="num">Honest architecture</div>
+  <h2>What runs where</h2>
+  <p class="lead">Worth being clear about, because “self-hosted” is easy to oversell here.</p>
+  <div class="tw"><table>
+    <tr><th>Layer</th><th>Who runs it</th><th>What it does</th></tr>
+    <tr><td>The networks</td><td>WhatsApp, Instagram, Signal…</td><td>Where your contacts actually are.</td></tr>
+    <tr><td>The bridges</td><td><b>Beeper</b></td><td>Connects those networks to a Matrix account and relays your messages; attachments sit on their object storage. Not self-hosted, and Beepad does not change that.</td></tr>
+    <tr><td>The client</td><td><b>You</b></td><td>Your server logs in as a Matrix device, holds that device's encryption keys, decrypts, caches, transcribes, speaks, and serves the apps to the phone.</td></tr>
+    <tr><td>The phone</td><td>You</td><td>Displays and captures: keypad, microphone, camera, GPS. It keeps nothing of its own.</td></tr>
+  </table></div>
+  <p>So the vault, the speech models, the maps and the AI connection are entirely on your machine, and your conversations are decrypted there instead of inside a third-party app — but they still travel through Beeper's infrastructure, under <a href="https://www.beeper.com/privacy">their terms</a>.</p>
+  <div class="arch">  KaiOS 2.5 phone — hosted web apps
+        │  HTTPS (Tailscale Funnel)
+        ▼
+ ┌──────────────────── your server (Docker) ────────────────────┐
+ │  backend  :8080   apps · API · Matrix E2EE · maps · MCP      │
+ │  vault    :8081   isolated: own network, volume, password    │
+ │  whisper          speech to text                             │
+ │  piper            text to speech                             │
+ │  setup            interactive wizard, on demand only         │
+ └──────────────────────────────────────────────────────────────┘
+        │                      │                 │
+        ▼                      ▼                 ▼
+  your AI agent             Beeper        VeliBest · IDFM · OSM</div>
+  <p>Around 350 MB of memory idle, 500 MB while transcribing or speaking, and about 1 GB of disk once built.</p>
+</section>
+
+<section id="need">
+  <div class="num">Before you start</div>
+  <h2>What you need</h2>
+  <div class="tw"><table>
+    <tr><th>You need</th><th>Why</th></tr>
+    <tr><td>A <b>Beeper account</b> and its recovery code</td><td>Beeper bridges WhatsApp, Instagram and the rest into Matrix. The recovery code is what lets your server decrypt and send.</td></tr>
+    <tr><td>A <b>KaiOS 2.5 phone</b> with a keypad</td><td>Nokia 6300 4G, 8000 4G, 2720 Flip and similar. The apps are hosted web apps, developed and verified in the official KaiOS simulator.</td></tr>
+    <tr><td>An <b>always-on server</b> with Docker</td><td>x86_64 or aarch64 — an Umbrel box, a mini-PC, a Raspberry Pi. 2 GB of free RAM for the build, about 1 GB of disk after.</td></tr>
+    <tr><td><b>Tailscale</b> on that server</td><td>KaiOS has no VPN client, so the phone needs a public HTTPS address. Funnel provides one with a valid certificate.</td></tr>
+    <tr><td>Optional</td><td>A free <a href="https://prim.iledefrance-mobilites.fr">IDFM key</a> for live departures, and the URL and key of an AI agent.</td></tr>
+  </table></div>
+  <div class="callout"><span class="k">Honest limits</span><p>No push notifications: nothing runs while an app is closed. Received videos and shared locations are shown as text. The apps are hosted, so they need the network to open. And they have been verified in the KaiOS simulator, not through a full test pass on a real handset.</p></div>
+</section>
+
+<section id="path">
+  <div class="num">The route</div>
+  <h2>How it goes</h2>
+  <ol class="steps">
+    <li><b>Install the server.</b> Clone, run one interactive wizard, build the stack, let it log into Beeper and trust itself as a device. About thirty minutes, most of it waiting on a build. <a href="install.html">The server tutorial →</a></li>
+    <li><b>Publish it.</b> One Tailscale Funnel command gives you a public HTTPS address with a real certificate, which KaiOS requires for the microphone, the camera and geolocation. <a href="install.html#funnel">Same tutorial →</a></li>
+    <li><b>Put it on the phone.</b> Three routes, from “just open the URL” to a proper app icon installed over USB with WebIDE — including how to enable debug mode, and why you do <i>not</i> need to jailbreak anything. <a href="phone.html">The phone tutorial →</a></li>
+  </ol>
+  <div class="next">
+    <a href="install.html"><span>Step 1</span><b>Install the server</b>Prerequisites, wizard, build, Beeper login, Funnel.</a>
+    <a href="phone.html"><span>Step 2</span><b>Put it on the phone</b>Browser, one-tap install, or WebIDE over USB.</a>
+    <a href="beeper.html"><span>Daily use</span><b>The messaging app</b>Keys, voice messages, photos, limits.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Not affiliated with Beeper, WhatsApp, Instagram, Signal, Telegram or KaiOS Technologies. Screenshots captured in the official KaiOS simulator with demo data.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

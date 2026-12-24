@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messaging — Beepad</title>
+<meta name="description" content="The main app: your Beeper inbox — WhatsApp, Instagram, Signal, Telegram and the rest — on a KaiOS keypad phone. Screens, keys, voice messages, photos, emoji.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html">Overview</a>
+    <a href="install.html">1 &middot; Install the server</a>
+    <a href="phone.html">2 &middot; Put it on the phone</a>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html" class="here">Messaging</a>
+    <div class="sub">
+      <a href="#what">What it is</a>
+      <a href="#where">What runs where</a>
+      <a href="#screens">The screens</a>
+      <a href="#keys">Every key</a>
+      <a href="#voice">Voice and dictation</a>
+      <a href="#media">Photos and attachments</a>
+      <a href="#crypto">Encryption</a>
+      <a href="#limits">What it will not do</a>
+    </div>
+    <a href="apps.html">The four extras</a>
+    <div class="lbl">Reference</div>
+    <a href="reference.html">Settings &amp; operations</a>
+  </nav>
+</aside>
+
+<div class="col">
+<main>
+<header class="phead">
+  <div class="apph">
+    <img src="img/icons/beeper-128.png" alt="">
+    <div><span>The main app</span><h1 style="font-size:clamp(28px,3.4vw,38px);margin:4px 0 0">Messaging</h1></div>
+  </div>
+  <p class="lead">Every network you have bridged into Beeper, in one list, on a 240&times;320 screen you drive with a thumb.</p>
+</header>
+
+<section id="what" class="first">
+  <div class="num">01</div>
+  <h2>A Beeper client, not a bridge</h2>
+  <p class="lead"><a href="https://www.beeper.com">Beeper</a> runs the bridges that pull your networks into a single encrypted Matrix inbox. Beepad logs your own server into that inbox as a Matrix device, and serves it to the phone.</p>
+  <ul class="nets">
+    <li><i style="background:#25D366">WA</i>WhatsApp</li>
+    <li><i style="background:#C13584">IG</i>Instagram</li>
+    <li><i style="background:#0084FF">MSG</i>Messenger</li>
+    <li><i style="background:#3A76F0">SIG</i>Signal</li>
+    <li><i style="background:#2AABEE">TG</i>Telegram</li>
+    <li><i style="background:#5865F2">DC</i>Discord</li>
+    <li><i style="background:#1A2410">SMS</i>Google Messages</li>
+    <li><i style="background:#4A154B">SL</i>Slack</li>
+  </ul>
+  <p>Whatever you have connected in Beeper shows up here. Each chat carries its network tag, its unread count, and whether your last message has been read. Beepad adds no bridge of its own and connects to no network directly.</p>
+</section>
+
+<section id="where">
+  <div class="num">02</div>
+  <h2>What runs where</h2>
+  <p class="lead">Worth being clear about, because self-hosting here does not mean your messages never leave your walls.</p>
+  <div class="tw"><table>
+    <tr><th>Layer</th><th>Who runs it</th><th>What it does</th></tr>
+    <tr><td>The networks</td><td>WhatsApp, Instagram, Signal&hellip;</td><td>Where your contacts actually are.</td></tr>
+    <tr><td>The bridges</td><td><b>Beeper</b></td><td>Connects those networks to a Matrix account and relays your messages; attachments sit on their object storage. This part is not self-hosted, and Beepad does not change it.</td></tr>
+    <tr><td>The client</td><td><b>You</b></td><td>Your server logs in as a Matrix device, holds that device's encryption keys, decrypts, caches, transcribes, speaks, and serves the apps to the phone.</td></tr>
+    <tr><td>The phone</td><td>You</td><td>Displays and captures: keypad, microphone, camera, GPS. It keeps nothing of its own.</td></tr>
+  </table></div>
+  <p>So the vault, the speech models, the maps and the AI connection are entirely on your machine, and your conversations are decrypted there instead of inside a third-party app &mdash; but they still travel through Beeper's infrastructure, under <a href="https://www.beeper.com/privacy">their terms</a>.</p>
+</section>
+
+<section id="screens">
+  <div class="num">03</div>
+  <h2>The screens</h2>
+  <p class="lead">Captured in the official KaiOS 2.5 simulator, with demo conversations.</p>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/beeper-rooms.png" alt="List of chats" loading="lazy"></div><figcaption><b>All your chats</b>Network tag, unread count, read receipts. Rows 1 to 9 answer to their digit.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/beeper-chat.png" alt="A conversation in bubbles" loading="lazy"></div><figcaption><b>Conversation</b>Up and down select a message; long ones scroll inside the bubble.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/beeper-voice.png" alt="Voice messages in a conversation" loading="lazy"></div><figcaption><b>Voice messages</b>Segmented progress, transcript on demand.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/beeper-emoji.png" alt="Emoji grid" loading="lazy"></div><figcaption><b>Emoji</b>A 3&times;3 grid on keys 1 to 9, arrows for more pages.</figcaption></figure>
+  </div>
+  <p>Opening a chat sends the read receipt, the same as any other Beeper client. Undecryptable history shows as <code>[encrypted message]</code>, and a voice message you have not transcribed as <code>[voice message]</code>.</p>
+</section>
+
+<section id="keys">
+  <div class="num">04</div>
+  <h2>Every key, by screen</h2>
+  <div class="tw"><table>
+    <tr><th>Context</th><th>Key</th><th>Action</th></tr>
+    <tr><td>Chat list</td><td><kbd>0</kbd></td><td>Search your chats and your contacts, to start a new one</td></tr>
+    <tr><td>Chat list</td><td><kbd>#</kbd> <kbd>*</kbd></td><td>Refresh &middot; mark a chat unread</td></tr>
+    <tr><td>Chat list</td><td><kbd>1</kbd>&ndash;<kbd>9</kbd></td><td>Open that row directly</td></tr>
+    <tr><td>Conversation</td><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Select a message; up on the oldest loads ten more</td></tr>
+    <tr><td>Conversation</td><td><kbd>1</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Write, with emoji on up &middot; refresh &middot; attach</td></tr>
+    <tr><td>Voice message</td><td><kbd>OK</kbd> <kbd>6</kbd> <kbd>9</kbd></td><td>Play, auto-chaining the next ones &middot; double speed &middot; transcribe</td></tr>
+    <tr><td>Photo</td><td><kbd>OK</kbd></td><td>Full screen: <kbd>#</kbd> <kbd>*</kbd> zoom to &times;8, arrows pan, <kbd>0</kbd> fit</td></tr>
+    <tr><td>Text message</td><td><kbd>OK</kbd></td><td>Read it aloud</td></tr>
+    <tr><td>Everywhere</td><td><kbd>&larr;</kbd> <kbd>*</kbd></td><td>Back &middot; stop playback</td></tr>
+  </table></div>
+  <p>The two soft keys always name their action at the bottom of the screen, so you never have to remember which is which.</p>
+</section>
+
+<section id="voice">
+  <div class="num">05</div>
+  <h2>Voice messages and dictation</h2>
+  <p class="lead">A keypad is a poor typewriter. Both directions of speech run on your own machine.</p>
+  <div class="cards">
+    <div><h4>Listening</h4><p>A segmented progress bar, consecutive voice messages chained automatically, and double speed on <kbd>6</kbd>. Press <kbd>9</kbd> and the server transcribes the clip with whisper.cpp &mdash; useful in a quiet carriage.</p></div>
+    <div><h4>Recording</h4><p>Hold the left soft key, speak, release. The clip is uploaded and sent as a real voice message that every bridge accepts.</p></div>
+    <div><h4>Dictating</h4><p>In the compose screen, hold the soft key and speak instead of typing. Whisper turns it into text you can correct before sending.</p></div>
+    <div><h4>Reading aloud</h4><p><kbd>OK</kbd> on a text message hands it to Piper and plays it back. Both the recognition language and the voice are set in <code>.env</code>.</p></div>
+  </div>
+  <p>Neither audio stream leaves your server: whisper.cpp and Piper are containers in the same stack, with no external API. Expect a second or two per clip on a mini-PC, longer on a Raspberry Pi.</p>
+  <div class="callout"><span class="k">Language</span><p><code>WHISPER_LANG</code> sets the recognition language and <code>PIPER_VOICE</code> the synthesis voice &mdash; <code>fr</code> and <code>fr_FR-siwis-medium</code> for French, for instance. See <a href="reference.html#env">the reference</a>.</p></div>
+</section>
+
+<section id="media">
+  <div class="num">06</div>
+  <h2>Photos and attachments</h2>
+  <p>Images arrive as thumbnails in the bubble. <kbd>OK</kbd> opens one full screen, where <kbd>#</kbd> and <kbd>*</kbd> zoom up to eight times, the arrows pan, and <kbd>0</kbd> fits the image back to the screen &mdash; with no LCD colour filter over the photo itself.</p>
+  <p>From <kbd>4</kbd> in a conversation you can send:</p>
+  <ul>
+    <li>a <b>voice message</b>, recorded on the spot;</li>
+    <li>a <b>photo</b> straight from the phone's camera;</li>
+    <li>a <b>file</b> picked from the phone's gallery;</li>
+    <li>your <b>position</b>, as plain coordinates, which every bridge accepts and no bridge mangles.</li>
+  </ul>
+  <p>Received videos and shared locations are shown as text rather than rendered. The phone's decoder and the screen size make anything else dishonest.</p>
+</section>
+
+<section id="crypto">
+  <div class="num">07</div>
+  <h2>Encryption, and the one setup step people miss</h2>
+  <p>Your server logs in as its own Matrix device. Beeper will not let an unverified device send, and will not hand it the key backup, so until you run the trust step once you get a chat list that cannot be read and messages that will not go out.</p>
+  <div class="cb"><div class="bar"><span>on the server, once</span><button>Copy</button></div><pre><code>docker compose exec backend python -m app.trust_cli</code></pre></div>
+  <p>It asks for your Beeper <b>recovery code</b> (Beeper &rarr; Settings &rarr; Security). The input is hidden, the code is not stored, and it is used once to unlock the key backup: the device gets signed and a few thousand keys get imported. From then on, messages are decrypted on your machine.</p>
+  <p>Messages whose keys are in no backup &mdash; usually older history from before your account had one &mdash; stay as <code>[encrypted message]</code> for good. No client can recover those.</p>
+</section>
+
+<section id="limits">
+  <div class="num">08</div>
+  <h2>What it will not do</h2>
+  <div class="tw"><table>
+    <tr><th>Limit</th><th>Why</th></tr>
+    <tr><td><b>No push notifications</b></td><td>A hosted web app on KaiOS 2.5 does not run while it is closed. You find out about a message when you open the app.</td></tr>
+    <tr><td><b>No offline use</b></td><td>The app is loaded from your server. No network, no app.</td></tr>
+    <tr><td><b>No video playback</b></td><td>Received videos appear as text. The same for shared locations.</td></tr>
+    <tr><td><b>No contacts or SMS access</b></td><td>Deliberate: Beepad stays a web-level app, which is why no jailbreak is needed. See <a href="phone.html#jailbreak">why</a>.</td></tr>
+    <tr><td><b>No calls</b></td><td>Beeper's voice and video calls are out of scope. Your phone is still a phone.</td></tr>
+  </table></div>
+
+  <div class="next">
+    <a href="apps.html"><span>Next</span><b>The four extras</b>AI chat, vault, bikes and transit &mdash; with their configuration.</a>
+    <a href="reference.html"><span>Reference</span><b>Settings &amp; operations</b>Every <code>.env</code> key, backups, updates, troubleshooting.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Not affiliated with Beeper or KaiOS Technologies.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

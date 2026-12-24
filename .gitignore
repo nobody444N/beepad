@@ -1,0 +1,12 @@
+# Secrets and local state: never commit these
+.env
+data/
+dist/
+# Exports to import (Proton Pass / 2FAS) contain secrets in clear text
+import/*
+!import/.gitkeep
+# Corporate CA certificates (build context for TLS-intercepting proxies)
+certs/*
+!certs/.gitkeep
+__pycache__/
+*.pyc

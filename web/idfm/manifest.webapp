@@ -1,0 +1,14 @@
+{
+  "name": "IDFM",
+  "description": "Ile-de-France transit: real-time next departures",
+  "version": "1.0.0",
+  "launch_path": "/idfm/index.html",
+  "icons": { "56": "/shared/icons/idfm-56.png?v=2", "112": "/shared/icons/idfm-112.png?v=2", "128": "/shared/icons/idfm-128.png?v=2" },
+  "developer": { "name": "Beepad" },
+  "default_locale": "en",
+  "orientation": "portrait-primary",
+  "permissions": {
+    "audio-capture": { "description": "Voice search (Whisper)" },
+    "geolocation": { "description": "Nearby stops" }
+  }
+}

@@ -1,0 +1,11 @@
+# Intel/AMD GPU override via /dev/dri (Vulkan)
+# Set in .env:
+#   WHISPER_CMAKE_FLAGS=-DGGML_VULKAN=1
+#   WHISPER_BUILD_PACKAGES="libvulkan-dev glslc"
+#   WHISPER_RUN_PACKAGES="curl ca-certificates libgomp1 libvulkan1 mesa-vulkan-drivers"
+services:
+  whisper:
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-109}"   # getent group render | cut -d: -f3

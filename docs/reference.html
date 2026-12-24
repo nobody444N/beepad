@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings &amp; operations — Beepad</title>
+<meta name="description" content="Every .env key, the service layout, day-to-day commands, backups, updates, troubleshooting and uninstall for the Beepad stack.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html">Overview</a>
+    <a href="install.html">1 &middot; Install the server</a>
+    <a href="phone.html">2 &middot; Put it on the phone</a>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html">Messaging</a>
+    <a href="apps.html">The four extras</a>
+    <div class="lbl">Reference</div>
+    <a href="reference.html" class="here">Settings &amp; operations</a>
+    <div class="sub">
+      <a href="#arch">The stack</a>
+      <a href="#env">Every .env key</a>
+      <a href="#day">Day-to-day commands</a>
+      <a href="#update">Updating</a>
+      <a href="#backup">Backups</a>
+      <a href="#security">Security notes</a>
+      <a href="#trouble">Troubleshooting</a>
+      <a href="#uninstall">Uninstall</a>
+    </div>
+  </nav>
+</aside>
+
+<div class="col">
+<main>
+<header class="phead">
+  <div class="eyebrow">Reference</div>
+  <h1>Settings &amp; operations</h1>
+  <p class="lead">What the stack is made of, every key you can set, and the handful of commands you will actually type again.</p>
+</header>
+
+<section id="arch" class="first">
+  <div class="num">01</div>
+  <h2>The stack</h2>
+  <div class="arch">  KaiOS 2.5 phone — hosted web apps
+        │  HTTPS (Tailscale Funnel)
+        ▼
+ ┌──────────────────── your server (Docker) ────────────────────┐
+ │  backend  :8080   apps · API · Matrix E2EE · maps · MCP      │
+ │  vault    :8081   isolated: own network, volume, password    │
+ │  whisper          speech to text                             │
+ │  piper            text to speech                             │
+ │  setup            interactive wizard, on demand only         │
+ └──────────────────────────────────────────────────────────────┘
+        │                      │                 │
+        ▼                      ▼                 ▼
+  your AI agent             Beeper        VeliBest · IDFM · OSM</div>
+  <div class="tw"><table>
+    <tr><th>Service</th><th>Role</th><th>Port</th><th>Data</th></tr>
+    <tr><td><code>backend</code></td><td>Web apps, API, messaging, map tiles, MCP server</td><td><code>8080</code>, MCP <code>127.0.0.1:8765</code></td><td><code>./data/backend</code></td></tr>
+    <tr><td><code>vault</code></td><td>Passwords and 2FA, fully isolated</td><td><code>8081</code></td><td><code>./data/vault</code></td></tr>
+    <tr><td><code>whisper</code></td><td>Speech to text, whisper.cpp</td><td>internal</td><td><code>./data/whisper</code> &middot; 57 MB model</td></tr>
+    <tr><td><code>piper</code></td><td>Text to speech</td><td>internal</td><td><code>./data/piper</code> &middot; 63 MB voice</td></tr>
+    <tr><td><code>setup</code></td><td>Configuration wizard, only runs when called</td><td>&mdash;</td><td><code>.env</code>, <code>./import</code></td></tr>
+  </table></div>
+  <p>Around 350 MB of memory idle, 500 MB while transcribing or speaking, and about 1 GB of disk once built.</p>
+</section>
+
+<section id="env">
+  <div class="num">02</div>
+  <h2>Every <code>.env</code> key</h2>
+  <p class="lead">The wizard fills the essentials. Everything below is optional and documented in <code>.env.example</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Key</th><th>Default</th><th>Purpose</th></tr>
+    <tr><td><code>BACKEND_PORT</code> <code>VAULT_PORT</code> <code>MCP_PORT</code></td><td>8080 &middot; 8081 &middot; 8765</td><td>Host ports</td></tr>
+    <tr><td><code>BACKEND_BIND</code> <code>VAULT_BIND</code> <code>MCP_BIND</code></td><td>0.0.0.0 &middot; 0.0.0.0 &middot; 127.0.0.1</td><td>Listen addresses</td></tr>
+    <tr><td><code>MASTER_PASSWORD_HASH</code></td><td>wizard</td><td>scrypt hash of the apps password</td></tr>
+    <tr><td><code>SESSION_SECRET</code> <code>SESSION_DAYS</code></td><td>wizard &middot; 90</td><td>Cookie signing key and session lifetime</td></tr>
+    <tr><td><code>COOKIE_SECURE</code></td><td>true</td><td>Keep true behind HTTPS; false only for a plain-HTTP LAN test</td></tr>
+    <tr><td><code>VAULT_MASTER_PASSWORD_HASH</code> <code>VAULT_SESSION_SECRET</code></td><td>wizard</td><td>Vault password hash and secret, distinct from the apps ones</td></tr>
+    <tr><td><code>VAULT_UNLOCK_MINUTES</code></td><td>15</td><td>Idle delay before the vault locks</td></tr>
+    <tr><td><code>MCP_TOKEN</code> <code>INTERNAL_TOKEN</code></td><td>wizard</td><td>Agent bearer token and internal backend token</td></tr>
+    <tr><td><code>HERMES_BASE_URL</code> <code>HERMES_API_KEY</code> <code>HERMES_MODEL</code></td><td>&mdash; &middot; &mdash; &middot; hermes-agent</td><td>Your agent's API &mdash; see <a href="apps.html#hermes">Hermes</a></td></tr>
+    <tr><td><code>MATRIX_HOMESERVER</code> <code>MATRIX_USER</code></td><td>matrix.beeper.com &middot; &mdash;</td><td>Messaging account</td></tr>
+    <tr><td><code>MATRIX_ACCESS_TOKEN</code> <code>MATRIX_DEVICE_ID</code></td><td>wizard &middot; BEEPAD</td><td>Token obtained by e-mail login, and the device name you will see in Beeper</td></tr>
+    <tr><td><code>MATRIX_KEYS_PASSPHRASE</code></td><td>wizard</td><td>Protects exported encryption keys</td></tr>
+    <tr><td><code>VELIBEST_API</code> <code>HOME_LAT</code> <code>HOME_LON</code></td><td>tdqr.ovh &middot; Paris centre</td><td>Bike data and fallback position</td></tr>
+    <tr><td><code>IDFM_PRIM_KEY</code></td><td>&mdash;</td><td>Live departures &mdash; see <a href="apps.html#idfm">IDFM</a></td></tr>
+    <tr><td><code>TILE_URL</code> <code>TILE_CACHE_MB</code></td><td>OSM &middot; 100</td><td>Map source and disk cache</td></tr>
+    <tr><td><code>WHISPER_MODEL</code></td><td>base-q5_1</td><td><code>small-q5_1</code> is more accurate and slower</td></tr>
+    <tr><td><code>WHISPER_LANG</code> <code>PIPER_VOICE</code></td><td>auto &middot; en_US-lessac-medium</td><td>Dictation language and <a href="https://huggingface.co/rhasspy/piper-voices">synthesis voice</a></td></tr>
+  </table></div>
+  <div class="callout"><span class="k">Another language</span><p>Set <code>WHISPER_LANG=fr</code> and <code>PIPER_VOICE=fr_FR-siwis-medium</code>, then <code>docker compose up -d</code>. The voice downloads itself on first use.</p></div>
+  <p>A GPU can speed up transcription: add <code>-f docker-compose.nvidia.yml</code> (or <code>docker-compose.dri.yml</code> for Intel and AMD) to the compose command.</p>
+</section>
+
+<section id="day">
+  <div class="num">03</div>
+  <h2>Day-to-day commands</h2>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose logs -f backend     <span class="c"># or vault | whisper | piper</span>
+docker compose up -d               <span class="c"># apply .env changes</span>
+docker compose restart backend
+docker compose down                <span class="c"># stop; data/ is kept</span>
+docker stats                       <span class="c"># memory per container</span></code></pre></div>
+  <p>Replaying one wizard step is always safe: <code>--only secrets</code>, <code>api</code>, <code>matrix</code>, <code>tailscale</code>, <code>proton</code>, <code>2fas</code>. Add <code>--dry-run</code> to see what it would write.</p>
+  <div class="cb"><div class="bar"><span>checking it is alive</span><button>Copy</button></div><pre><code>curl -s -o /dev/null -w "apps  %{http_code}\n" http://127.0.0.1:8080/index.html       <span class="c"># 200</span>
+curl -s -o /dev/null -w "vault %{http_code}\n" http://127.0.0.1:8081/manifest.webapp  <span class="c"># 200</span>
+curl -s -o /dev/null -w "mcp   %{http_code}\n" -X POST http://127.0.0.1:8765/mcp      <span class="c"># 401</span>
+python3 tools/smoke_test.py https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code></pre></div>
+  <p>Changing the <b>apps</b> password means running <code>setup --only secrets</code> and accepting the replacement. The <b>vault</b> password is the one thing that must never change once entries exist.</p>
+</section>
+
+<section id="update">
+  <div class="num">04</div>
+  <h2>Updating</h2>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>cd ~/beepad &amp;&amp; git pull
+docker compose up -d --build
+docker builder prune -af &amp;&amp; docker image prune -f</code></pre></div>
+  <p><code>.env</code> and <code>data/</code> are ignored by git, so an update never touches them. Because the apps are hosted, the phone picks up changes the next time it opens them &mdash; there is nothing to reinstall on the handset.</p>
+</section>
+
+<section id="backup">
+  <div class="num">05</div>
+  <h2>What to back up</h2>
+  <div class="tw"><table>
+    <tr><th>Path</th><th>Why</th></tr>
+    <tr><td><code>.env</code></td><td>Tokens and password hashes. Lose it and you redo the Beeper login and the device trust.</td></tr>
+    <tr><td><code>data/vault</code></td><td>The encrypted vault. Useless to anyone without its master password &mdash; and to you too, so keep that password somewhere else that survives.</td></tr>
+    <tr><td><code>data/backend/matrix</code></td><td>The device's encryption keys. Without them the messaging setup has to be redone from the recovery code.</td></tr>
+  </table></div>
+  <p>Everything else &mdash; caches, tiles, models &mdash; rebuilds itself. A plain <code>tar</code> of those three paths, somewhere off the machine, is enough.</p>
+</section>
+
+<section id="security">
+  <div class="num">06</div>
+  <h2>Security notes, plainly</h2>
+  <ul>
+    <li><b>Two passwords, both real.</b> Once Funnel is on, your master password is the only thing between the Internet and your inbox. Twelve characters minimum is the floor, not the target. Login attempts are rate-limited to five per fifteen minutes per client.</li>
+    <li><b>The MCP endpoint is the sharpest edge.</b> One static bearer token can read and send your messages. It stays on <code>127.0.0.1</code> by default. Leave it there.</li>
+    <li><b>The vault is deliberately apart.</b> Own container, own network, own volume, own password, no cookie, no MCP tool, re-locks after fifteen minutes. Publishing it to the Internet is an extra decision, not a default.</li>
+    <li><b>Your messages still pass through Beeper.</b> Beepad decrypts them on your machine rather than in a third-party app, but the bridges and the attachment storage are theirs. See <a href="beeper.html#where">What runs where</a>.</li>
+    <li><b>Keep <code>certs/</code> empty</b> unless you build behind a TLS-inspecting corporate proxy, and never commit anything you put there.</li>
+    <li><b>Before your first commit</b>, if you fork this: check <code>git config user.email</code>. Set a per-repository identity if your global one is an address you would rather not publish.</li>
+  </ul>
+</section>
+
+<section id="trouble">
+  <div class="num">07</div>
+  <h2>When something does not work</h2>
+  <p>Phone-side symptoms are on the <a href="phone.html#trouble">phone page</a>. These are the server's.</p>
+  <div class="tw"><table>
+    <tr><th>Symptom</th><th>Cause and fix</th></tr>
+    <tr><td>A port is already in use at startup</td><td>Change <code>BACKEND_PORT</code>, <code>VAULT_PORT</code> or <code>MCP_PORT</code>, then <code>docker compose up -d</code></td></tr>
+    <tr><td><code>vault</code> restarts in a loop</td><td><code>VAULT_SESSION_SECRET</code> or <code>VAULT_MASTER_PASSWORD_HASH</code> is missing: <code>setup --only secrets</code></td></tr>
+    <tr><td>The password is accepted but the login screen returns</td><td>Plain HTTP with <code>COOKIE_SECURE=true</code>: the browser drops the cookie. Use HTTPS, or set <code>COOKIE_SECURE=false</code> for a LAN test</td></tr>
+    <tr><td>&ldquo;Too many attempts&rdquo;</td><td>Five failures per fifteen minutes and client. Wait, or <code>docker compose restart backend</code></td></tr>
+    <tr><td>No chats at all</td><td>Give the first sync two to three minutes, then check <code>MATRIX_*</code> in the backend logs</td></tr>
+    <tr><td>&ldquo;Your device is not trusted&rdquo;</td><td>Run <code>docker compose exec backend python -m app.trust_cli</code> with your recovery code</td></tr>
+    <tr><td>Everything shows <code>[encrypted message]</code></td><td>Same cause: the trust step has not been run, or the keys are in no backup. New messages are the test</td></tr>
+    <tr><td>A photo reports a blocked download</td><td>A proxy or firewall is blocking the media host your messages are stored on</td></tr>
+    <tr><td>Voice features do nothing</td><td>Check <code>docker compose logs whisper piper</code> for a model still downloading, the microphone permission, and that you are on HTTPS</td></tr>
+    <tr><td>Location or camera denied</td><td>KaiOS requires HTTPS for both: go through Funnel</td></tr>
+    <tr><td>Departures report a missing key</td><td><code>setup --only api</code>, then <code>docker compose up -d</code></td></tr>
+    <tr><td>The wizard cannot reach the vault</td><td>Start the stack first with <code>docker compose up -d --build</code></td></tr>
+    <tr><td>The whisper build runs out of memory</td><td>Free memory or pick a smaller <code>WHISPER_MODEL</code>; allow half an hour on a Raspberry Pi</td></tr>
+    <tr><td>Funnel is refused</td><td>Enable HTTPS Certificates and allow the <code>funnel</code> attribute in Access controls</td></tr>
+    <tr><td><code>.env</code> is a directory</td><td>Compose created it because it did not exist. <code>rm -r .env &amp;&amp; touch .env</code>, then run the wizard</td></tr>
+  </table></div>
+  <details><summary>Building behind a TLS-inspecting corporate proxy</summary>
+  <p>Builds download binaries over HTTPS, which a re-signing proxy breaks. Drop your root CA files into <code>certs/</code>; they are installed into the images at build time. On a home network that folder stays empty.</p></details>
+</section>
+
+<section id="uninstall">
+  <div class="num">08</div>
+  <h2>Uninstall</h2>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose --profile setup down --rmi local
+sudo tailscale funnel reset
+rm -rf data        <span class="c"># deletes the vault and the encryption keys, for good</span></code></pre></div>
+  <p>On the phone: delete the app from the app list if you installed it, or the bookmark if you did not. Nothing of yours stays on the handset either way.</p>
+  <p>If you turned debug mode on, dial <code>*#*#33284#*#*</code> once more to turn it back off.</p>
+
+  <div class="next">
+    <a href="index.html"><span>Back to</span><b>Overview</b>What Beepad is, in one page.</a>
+    <a href="install.html"><span>Start again</span><b>Install the server</b>The whole deployment, step by step.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Screenshots captured in the official KaiOS simulator with demo data. Not affiliated with Beeper, WhatsApp, Instagram, Signal, Telegram or KaiOS Technologies.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

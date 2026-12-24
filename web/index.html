@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=240,user-scalable=no">
+<title>Beepad</title><link rel="stylesheet" href="/shared/ui.css?v=6"></head>
+<body><script src="/shared/ui.js?v=6"></script><script>
+// Launcher: installs the hosted apps (KaiOS 2.5) or opens them in the browser
+var VAULT = location.protocol + "//" + location.hostname + ":" + (window.VAULT_PORT || 8081);
+var apps = [
+  ["Beeper", "/beeper/index.html", "/beeper/manifest.webapp"],
+  ["Hermes AI", "/hermes/index.html", "/hermes/manifest.webapp"],
+  ["Vault 2FA", VAULT + "/index.html", VAULT + "/manifest.webapp"],
+  ["VeliBest", "/velibest/index.html", "/velibest/manifest.webapp"],
+  ["IDFM", "/idfm/index.html", "/idfm/manifest.webapp"]
+];
+K.start(function () {
+  var items = apps.map(function (a) { return { label: a[0], data: a }; });
+  return K.list({ title: "Beepad", items: items, hint: "OK:Open  L:Install",
+    soft: { l: { label: "Install" }, r: { label: "Quit", fn: function () { window.close(); } } },
+    onEnter: function (it) { location.href = it.data[1]; },
+    onKey: function (e, s) {
+      if (e.key === "SoftLeft") {
+        var it = s.current();
+        var url = it.data[2].indexOf("http") === 0 ? it.data[2] : location.origin + it.data[2];
+        var req = navigator.mozApps && navigator.mozApps.install(url);
+        if (!req) K.toast("Install: KaiOS only"); else { req.onsuccess = function () { K.toast("Installed!"); }; req.onerror = function () { K.toast("Install failed"); }; }
+        return true;
+      }
+    } });
+});
+</script></body></html>

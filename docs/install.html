@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the server — Beepad</title>
+<meta name="description" content="Step-by-step: deploy the Beepad stack on your own Docker host, configure it with the wizard, log in to Beeper, and publish it over HTTPS with Tailscale Funnel.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html">Overview</a>
+    <a href="install.html" class="here">1 &middot; Install the server</a>
+    <div class="sub">
+      <a href="#prerequisites">Prerequisites</a>
+      <a href="#code">Get the code</a>
+      <a href="#wizard">The wizard</a>
+      <a href="#build">Build and start</a>
+      <a href="#trust">Trust the device</a>
+      <a href="#funnel">Publish with Funnel</a>
+      <a href="#ports">Ports and binds</a>
+    </div>
+    <a href="phone.html">2 &middot; Put it on the phone</a>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html">Messaging</a>
+    <a href="apps.html">The four extras</a>
+    <div class="lbl">Reference</div>
+    <a href="reference.html">Settings &amp; operations</a>
+  </nav>
+</aside>
+
+<div class="col">
+<main>
+<header class="phead">
+  <div class="eyebrow">Tutorial &middot; Step 1 of 2</div>
+  <h1>Install the server</h1>
+  <p class="lead">Everything runs in Docker on a machine you keep switched on. Count thirty to forty-five minutes, most of it spent watching whisper.cpp compile.</p>
+</header>
+
+<section id="prerequisites" class="first">
+  <div class="num">01</div>
+  <h2>Prerequisites</h2>
+  <p>Have these in hand before you start:</p>
+  <ul>
+    <li>Your <b>Beeper account</b> and its <b>recovery code</b>: Beeper app → Settings → Security. Without it the server can read your chats but not send.</li>
+    <li>A server with <b>Docker Compose v2</b>, 2 GB of free RAM for the build and 3 GB of free disk (about 1 GB once built).</li>
+    <li><b>Tailscale</b> installed on that server, with an account you can reach the admin console of.</li>
+    <li>Optional: a free <a href="https://prim.iledefrance-mobilites.fr">IDFM PRIM key</a>, and the base URL and key of an OpenAI-compatible AI agent.</li>
+  </ul>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose version          <span class="c"># expects v2.x</span>
+uname -m                        <span class="c"># x86_64 or aarch64</span>
+df -h ~                         <span class="c"># 3 GB free or more</span>
+free -h                         <span class="c"># 2 GB free RAM or more</span>
+sudo ss -ltnp | grep -E ':(8080|8081|8765)\b'   <span class="c"># expects no output</span></code></pre></div>
+  <div class="callout"><span class="k">Port 8080 already taken</span><p>Common on Umbrel. Note it now: you will set <code>BACKEND_PORT=8090</code> (or anything free) in <code>.env</code> after the wizard, and use that port in the Funnel command.</p></div>
+
+  <h3>Prepare Tailscale, once</h3>
+  <ol>
+    <li>In the <a href="https://login.tailscale.com/admin/dns">admin console → DNS</a>, enable <b>MagicDNS</b> and <b>HTTPS Certificates</b>.</li>
+    <li>In <b>Access controls</b>, make sure the <code>funnel</code> attribute is granted to your machine. On a default tailnet it already is.</li>
+    <li>Note your machine's name: the public address will be <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>.</li>
+  </ol>
+</section>
+
+<section id="code">
+  <div class="num">02</div>
+  <h2>Get the code</h2>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>git clone https://github.com/nobody444N/beepad.git ~/beepad
+cd ~/beepad
+
+touch .env
+mkdir -p data/backend data/vault data/whisper data/piper import
+sudo chown -R 1000:1000 data        <span class="c"># backend and vault run as UID 1000</span></code></pre></div>
+  <p>Creating the empty <code>.env</code> first matters: started without it, Docker creates a <i>directory</i> by that name and the wizard then fails. If that happens: <code>rm -r .env &amp;&amp; touch .env</code>.</p>
+  <p>No git on the server? Run <code>./tools/make_release.sh</code> on your workstation, copy the resulting <code>dist/beepad-*.tar.gz</code> over with <code>scp</code> and unpack it. The archive contains no secrets and no data.</p>
+  <p>The <code>certs/</code> folder is meant to stay empty. It only exists for corporate networks whose proxy re-signs TLS; drop root CA <code>.crt</code> files in there and the images will trust them at build time.</p>
+</section>
+
+<section id="wizard">
+  <div class="num">03</div>
+  <h2>Configure with the wizard</h2>
+  <p class="lead">One interactive container generates every secret and fills <code>.env</code> for you. It never starts on its own.</p>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose --profile setup run --rm setup \
+  --only secrets --only api --only matrix --only tailscale</code></pre></div>
+  <p>What each step asks:</p>
+  <ol class="steps">
+    <li><b>secrets.</b> Session secrets and internal tokens are generated for you. You are asked for <b>two different master passwords</b>, at least twelve characters: one for the apps, one for the vault. Once the server is public these are the only barrier, so make them real passwords. Only their scrypt hashes are written.</li>
+    <li><b>api.</b> Paste your IDFM PRIM key, then your AI agent's base URL (ending in <code>/v1</code>), key and model name. Press Enter to skip either. Both are tested against the live API before being saved.</li>
+    <li><b>matrix.</b> Enter the e-mail address of your Beeper account. Beeper sends you a login code; type it in. Only the resulting access token and device id are stored — never your password.</li>
+    <li><b>tailscale.</b> Nothing is changed on your system: the wizard prints the exact Funnel commands for your machine and ports, which you will run in step 06.</li>
+  </ol>
+  <p>Each step can be replayed on its own later — <code>--only secrets|api|matrix|tailscale|proton|2fas</code> — and <code>--dry-run</code> parses everything without writing.</p>
+  <div class="callout warn"><span class="k">Back up .env</span><p>It holds the access token and the password hashes, with permissions <code>600</code>. If you lose it you redo the Beeper login and the device trust. See <a href="reference.html#backup">backups</a>.</p></div>
+</section>
+
+<section id="build">
+  <div class="num">04</div>
+  <h2>Build and start</h2>
+  <p>The first build compiles whisper.cpp from source: five to fifteen minutes on a mini-PC, half an hour or more on a Raspberry Pi.</p>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose up -d --build
+docker compose ps                  <span class="c"># backend, vault, whisper, piper: running</span>
+docker compose logs -f backend     <span class="c"># wait for "Application startup complete", then Ctrl-C</span></code></pre></div>
+  <div class="thumbs"><figure><img src="img/beeper-1.png" alt="The chat list while the first sync runs"><figcaption>Normal on the first launch: the list fills itself after a minute or two.</figcaption></figure></div>
+  <p>On first start, whisper downloads its model (about 57 MB) and piper its voice (about 63 MB), so the first voice request may wait a little. The first Beeper sync takes roughly two minutes across several hundred chats.</p>
+  <div class="cb"><div class="bar"><span>health check</span><button>Copy</button></div><pre><code>curl -s -o /dev/null -w "apps  %{http_code}\n" http://127.0.0.1:8080/index.html       <span class="c"># 200</span>
+curl -s -o /dev/null -w "vault %{http_code}\n" http://127.0.0.1:8081/manifest.webapp  <span class="c"># 200</span>
+curl -s -o /dev/null -w "mcp   %{http_code}\n" -X POST http://127.0.0.1:8765/mcp       <span class="c"># 401 means it is up</span></code></pre></div>
+  <p>A <code>401</code> from the MCP endpoint is the correct answer: it means the server is running and refusing an unauthenticated call.</p>
+  <p>There is also a broader check you can run from your workstation against a deployed stack:</p>
+  <div class="cb"><div class="bar"><span>optional</span><button>Copy</button></div><pre><code>python3 tools/smoke_test.py https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code></pre></div>
+</section>
+
+<section id="trust">
+  <div class="num">05</div>
+  <h2>Trust the device, once</h2>
+  <p class="lead">Beeper refuses to send from a device it has not verified. This is the step people forget.</p>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose exec backend python -m app.trust_cli</code></pre></div>
+  <p>Paste your Beeper <b>recovery code</b> when prompted. The input is hidden and the code is not stored — it is used once to unlock the key backup.</p>
+  <p>Expect three things in the output: the device reported as signed, a key backup found, and a few thousand keys imported. After that, sending works and history decrypts.</p>
+  <div class="callout"><span class="k">Older history stays unreadable</span><p>Messages whose keys exist in no backup still show as <code>[encrypted message]</code>. That is expected, and no amount of retrying changes it. New messages come through fine.</p></div>
+</section>
+
+<section id="funnel">
+  <div class="num">06</div>
+  <h2>Publish it with Tailscale Funnel</h2>
+  <p class="lead">KaiOS has no VPN client, and it requires HTTPS with a valid certificate before it will give a web app the microphone, the camera or your position. Funnel provides exactly that.</p>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>sudo tailscale funnel --bg --https=443  http://127.0.0.1:8080   <span class="c"># the apps</span>
+sudo tailscale funnel --bg --https=8443 http://127.0.0.1:8081   <span class="c"># the vault, optional</span>
+tailscale funnel status</code></pre></div>
+  <ul>
+    <li>Funnel accepts the public ports <b>443, 8443 and 10000</b> only, and each command publishes one port.</li>
+    <li>If you changed <code>BACKEND_PORT</code>, change the target here too (<code>http://127.0.0.1:8090</code>).</li>
+    <li>Tailscale installed as an <b>Umbrel app</b>, so inside a container? Prefix the commands with <code>docker exec -it &lt;tailscale-container&gt;</code> and target the server's LAN address instead of <code>127.0.0.1</code>.</li>
+    <li>Keeping the vault off the public Internet is a legitimate choice: skip the second command and reach it over your LAN only. To remove it later: <code>sudo tailscale funnel --https=8443 off</code>.</li>
+  </ul>
+  <p><b>Check it from a desktop browser</b> before touching the phone: open <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net/</code>. You should get the launcher, a padlock, and a prompt for your apps master password. Keep <code>COOKIE_SECURE=true</code> — the default — now that you are on HTTPS.</p>
+  <div class="callout warn"><span class="k">If the password loops back</span><p>Typing the right password and landing on the login screen again means the browser refused the session cookie: you are on plain <code>http://ip:port</code> while <code>COOKIE_SECURE=true</code>. Either use the HTTPS address, or set <code>COOKIE_SECURE=false</code> in <code>.env</code> and <code>docker compose up -d</code> for a LAN-only test.</p></div>
+</section>
+
+<section id="ports">
+  <div class="num">07</div>
+  <h2>Ports, binds and the rest</h2>
+  <div class="tw"><table>
+    <tr><th>Setting</th><th>Effect</th></tr>
+    <tr><td><code>BACKEND_BIND=127.0.0.1</code></td><td>The apps are reachable only through Funnel. Recommended once everything works.</td></tr>
+    <tr><td><code>BACKEND_BIND=0.0.0.0</code></td><td>Default. Also reachable on your LAN, which is convenient while testing over Wi-Fi.</td></tr>
+    <tr><td><code>MCP_BIND=127.0.0.1</code></td><td>Default. The agent endpoint stays on the host. If your agent runs in Docker, use the bridge address (<code>docker network inspect bridge</code>, often <code>172.17.0.1</code>). Never publish port 8765 to the Internet.</td></tr>
+    <tr><td><code>WHISPER_LANG</code>, <code>PIPER_VOICE</code></td><td>Dictation language and synthesis voice. <code>fr</code> and <code>fr_FR-siwis-medium</code> for French, for example.</td></tr>
+  </table></div>
+  <p>Apply any <code>.env</code> change with <code>docker compose up -d</code>. The full list of keys lives in <a href="reference.html#env">the reference</a>.</p>
+
+  <div class="next">
+    <a href="phone.html"><span>Next step</span><b>Put it on the phone</b>Three routes, debug mode, WebIDE, and why no jailbreak is needed.</a>
+    <a href="apps.html"><span>Optional</span><b>Configure the extras</b>AI agent, vault imports, bikes, transit.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Not affiliated with Beeper or KaiOS Technologies.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

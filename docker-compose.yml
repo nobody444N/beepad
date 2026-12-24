@@ -1,0 +1,124 @@
+# Beepad — a self-hosted Beeper client for KaiOS feature phones
+# CPU start:          docker compose up -d --build
+# NVIDIA GPU:         docker compose -f docker-compose.yml -f docker-compose.nvidia.yml up -d --build
+# Intel/AMD GPU (DRI): docker compose -f docker-compose.yml -f docker-compose.dri.yml up -d --build
+
+name: kaios
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "5m", max-file: "3" }
+
+services:
+  # ───────── Main backend: web apps + API + MCP ─────────
+  backend:
+    <<: *common
+    build:
+      context: ./backend
+      additional_contexts: { certs: ./certs }   # optional corporate CA (see docker-use.md)
+    # Explicit list (no env_file): the backend receives NO variable from the vault (hash, session secret).
+    environment:
+      DATA_DIR: /data
+      WHISPER_URL: http://whisper:9000
+      PIPER_URL: http://piper:5000
+      MASTER_PASSWORD_HASH: ${MASTER_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      SESSION_DAYS: ${SESSION_DAYS:-90}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-}
+      HERMES_BASE_URL: ${HERMES_BASE_URL:-}
+      HERMES_API_KEY: ${HERMES_API_KEY:-}
+      HERMES_MODEL: ${HERMES_MODEL:-hermes-agent}
+      MATRIX_HOMESERVER: ${MATRIX_HOMESERVER:-}
+      MATRIX_USER: ${MATRIX_USER:-}
+      MATRIX_PASSWORD: ${MATRIX_PASSWORD:-}
+      MATRIX_ACCESS_TOKEN: ${MATRIX_ACCESS_TOKEN:-}
+      MATRIX_DEVICE_ID: ${MATRIX_DEVICE_ID:-BEEPAD}
+      MATRIX_KEYS_PASSPHRASE: ${MATRIX_KEYS_PASSPHRASE:-}
+      IDFM_PRIM_KEY: ${IDFM_PRIM_KEY:-}
+      HOME_LAT: ${HOME_LAT:-48.8566}
+      HOME_LON: ${HOME_LON:-2.3522}
+      TILE_URL: ${TILE_URL:-}              # empty = OpenStreetMap by default
+      TILE_CACHE_MB: ${TILE_CACHE_MB:-100}
+    ports:
+      - "${BACKEND_BIND:-0.0.0.0}:${BACKEND_PORT:-8080}:8080"   # KaiOS web apps + API (127.0.0.1 = Funnel only)
+      - "${MCP_BIND:-127.0.0.1}:${MCP_PORT:-8765}:8765"         # MCP (Hermes): host-local by default, never on the Internet
+    volumes:
+      - ./data/backend:/data             # the backend's ONLY volume (no access to the vault)
+      - ./web:/srv/web:ro
+    extra_hosts: ["host.docker.internal:host-gateway"]   # reach Hermes on the host
+    networks: [core]
+    depends_on: [whisper, piper]
+
+  # ───────── Vault: SEPARATE container, network and volume ─────────
+  vault:
+    <<: *common
+    build:
+      context: ./vault
+      additional_contexts: { certs: ./certs }   # optional corporate CA (see docker-use.md)
+    # Same: the vault only receives its own variables (no MCP token, no Matrix credentials...).
+    environment:
+      DATA_DIR: /vault-data
+      VAULT_MASTER_PASSWORD_HASH: ${VAULT_MASTER_PASSWORD_HASH:-}
+      VAULT_SESSION_SECRET: ${VAULT_SESSION_SECRET:-}
+      SESSION_DAYS: ${SESSION_DAYS:-90}
+      VAULT_UNLOCK_MINUTES: ${VAULT_UNLOCK_MINUTES:-15}
+    ports:
+      - "${VAULT_BIND:-0.0.0.0}:${VAULT_PORT:-8081}:8081"
+    volumes:
+      - ./data/vault:/vault-data
+      - ./web/shared:/srv/shared:ro
+      - ./vault/web:/srv/web:ro
+    networks: [vaultnet]                 # no network shared with backend/MCP
+
+  # ───────── Setup assistant (one-shot, "setup" profile, never started by `up`) ─────────
+  #   touch .env && mkdir -p import && docker compose --profile setup run --rm setup
+  setup:
+    build:
+      context: ./setup
+      additional_contexts: { certs: ./certs }   # optional corporate CA (see docker-use.md)
+    profiles: ["setup"]
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./.env:/work/.env                # reads/writes the configuration
+      - ./import:/import:ro              # Proton / 2FAS exports to import
+    networks: [vaultnet]                 # reaches the vault only through its HTTP API
+
+  # ───────── STT: whisper.cpp ─────────
+  whisper:
+    <<: *common
+    build:
+      context: ./whisper
+      additional_contexts: { certs: ./certs }
+      args:
+        BUILD_IMAGE: ${WHISPER_BUILD_IMAGE:-debian:bookworm}
+        RUN_IMAGE: ${WHISPER_RUN_IMAGE:-debian:bookworm-slim}
+        CMAKE_FLAGS: ${WHISPER_CMAKE_FLAGS:-}
+        BUILD_PACKAGES: ${WHISPER_BUILD_PACKAGES:-}
+        RUN_PACKAGES: ${WHISPER_RUN_PACKAGES:-curl ca-certificates libgomp1}
+    environment:
+      WHISPER_MODEL: ${WHISPER_MODEL:-base-q5_1}   # ~57 MB (regular base 142 MB; small-q5_1 ~181 MB)
+      WHISPER_LANG: ${WHISPER_LANG:-auto}
+    volumes:
+      - ./data/whisper:/models
+    networks: [core]
+
+  # ───────── TTS: Piper ─────────
+  piper:
+    <<: *common
+    build:
+      context: ./piper
+      additional_contexts: { certs: ./certs }   # optional corporate CA (see docker-use.md)
+    environment:
+      PIPER_VOICE: ${PIPER_VOICE:-en_US-lessac-medium}
+    volumes:
+      - ./data/piper:/voices
+    networks: [core]
+
+networks:
+  core: {}
+  vaultnet: {}

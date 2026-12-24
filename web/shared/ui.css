@@ -1,0 +1,103 @@
+/* Monochrome Terminal 2002: "Retro LCD+" theme — KaiOS 240x320, zero dependencies.
+   Colors are variables (Gecko 48 supports them): another theme = 7 values to change. */
+:root { --bg: #C7CEB2; --panel: #E3E8D0; --ink: #1A2410; --mute: #5E6B48; --me: #D3DABA; --sel-bg: #1A2410; --sel-ink: #E3E8D0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -moz-user-select: none; user-select: none; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+body { font: 14px/1.25 "Courier New", Courier, monospace; color: var(--ink); }
+#app { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--bg); }
+
+/* header: title (+ network) and clock */
+#hdr { flex: 0 0 26px; height: 26px; display: flex; align-items: center; padding: 0 6px; font-weight: bold;
+  background: var(--panel); border-bottom: 2px solid var(--ink); }
+#hdr #ttl { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#hdr #clk { margin-left: 4px; font-size: 11px; font-weight: normal; color: var(--mute); }
+.net { font-size: 10px; font-weight: bold; border: 1px solid var(--ink); padding: 0 3px; margin-right: 5px; vertical-align: 1px; }
+
+#view { flex: 1 1 0; min-height: 0; overflow: hidden; position: relative; background: var(--bg); }
+#hint { flex: 0 0 14px; height: 14px; line-height: 13px; font-size: 10px; padding: 0 5px; color: var(--mute);
+  border-top: 1px dotted var(--mute); white-space: nowrap; overflow: hidden; }
+#soft { flex: 0 0 26px; height: 26px; line-height: 23px; padding: 0 6px; border-top: 2px solid var(--ink); display: flex;
+  background: var(--panel); font-weight: bold; font-size: 13px; }
+#soft span { flex: 1; min-width: 0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sl { text-align: left; } #sc { text-align: center; text-transform: uppercase; } #sr { text-align: right; }
+
+/* lists */
+.row { padding: 4px 5px; border-bottom: 1px dotted var(--mute); overflow: hidden; }
+.row .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-weight: bold; }
+.row .s { font-size: 11px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.row .n { display: inline-block; width: 16px; }
+.row.sel { background: var(--sel-bg); color: var(--sel-ink); }          /* INVERSE VIDEO */
+.row.sel .s, .row.sel .mt { color: var(--sel-ink); }
+.row.sel .t, .row.sel .s { white-space: normal; text-overflow: clip; word-wrap: break-word; }   /* the selected row expands */
+/* rich row: initials + text + time/badge */
+.row.it { display: flex; align-items: center; min-height: 36px; }
+.av { width: 26px; height: 26px; flex: none; border: 2px solid var(--ink); text-align: center; line-height: 22px;
+  font-weight: bold; font-size: 11px; margin-right: 6px; }
+.av.grp { border-style: double; border-width: 3px; line-height: 20px; }
+.row.sel .av { border-color: var(--sel-ink); }
+.row .tx { flex: 1; min-width: 0; }
+.row.unread .t { text-decoration: underline; }
+.mt { flex: none; text-align: right; font-size: 10px; margin-left: 4px; color: var(--mute); }
+.bdg { display: inline-block; min-width: 14px; padding: 0 3px; margin-top: 2px; background: var(--ink); color: var(--panel);
+  text-align: center; font-weight: bold; border-radius: 7px; }
+.row.sel .bdg { background: var(--sel-ink); color: var(--sel-bg); }
+
+.empty { padding: 8px; }
+.txt { padding: 4px 5px; white-space: pre-wrap; word-wrap: break-word; }
+.txt .me { text-align: right; }
+.msg { margin-bottom: 6px; }
+.msg .who { font-size: 11px; text-decoration: underline; }
+.msg.me { text-align: right; }
+.big { font-size: 34px; text-align: center; padding: 14px 0 4px; letter-spacing: 3px; font-weight: bold; }
+.center { text-align: center; }
+.bar { height: 10px; border: 2px solid var(--ink); margin: 6px 8px; }
+.bar i { display: block; height: 100%; background: var(--ink); }
+input.in { width: 100%; font: bold 15px "Courier New", monospace; color: var(--ink); background: var(--panel);
+  border: 2px solid var(--ink); padding: 5px 4px; outline: 0; -moz-user-select: text; }
+input.in:focus { border-width: 3px; padding: 4px 3px; }
+.lbl { padding: 6px 4px 3px; font-size: 12px; color: var(--mute); }
+#toast { position: absolute; left: 14px; right: 14px; top: 110px; padding: 8px; background: var(--ink); color: var(--panel);
+  text-align: center; border: 2px solid var(--panel); box-shadow: 0 0 0 2px var(--ink); display: none; z-index: 9; font-weight: bold; }
+canvas { display: block; margin: 0 auto; }
+.blink { -moz-animation: bl 1s steps(2, start) infinite; }
+@-moz-keyframes bl { to { visibility: hidden; } }
+#sb { position: absolute; right: 2px; top: 30px; width: 4px; height: 20px; background: var(--ink); display: none; z-index: 5; }
+
+/* ───────── chat bubbles (Beeper) ───────── */
+.chat { padding: 4px 5px; }
+.day { text-align: center; font-size: 10px; color: var(--mute); margin: 3px 0 5px; }
+.day span { padding: 0 4px; border: 1px solid var(--mute); }
+.more { text-align: center; font-size: 10px; color: var(--mute); margin-bottom: 4px; }
+.m { margin-bottom: 5px; text-align: left; } .m.me { text-align: right; }
+.bb { display: inline-block; max-width: 86%; text-align: left; background: var(--panel); border: 2px solid var(--ink);
+  border-radius: 8px; border-bottom-left-radius: 2px; padding: 3px 6px; word-wrap: break-word; white-space: pre-wrap; }
+.m.me .bb { background: var(--me); border-radius: 8px; border-bottom-right-radius: 2px; }
+.bb .who { display: block; font-size: 10px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bb .ft { display: block; text-align: right; font-size: 9px; color: var(--mute); margin-top: 1px; white-space: nowrap; }
+.m.sel .bb { background: var(--sel-bg); color: var(--sel-ink); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.m.sel .bb .ft { color: var(--sel-ink); }
+.bb img { display: block; max-width: 100%; margin: 1px 0; }
+/* voice message: button + 12-segment bar (LCD effect) + time */
+.vc { display: flex; align-items: center; width: 150px; white-space: nowrap; }
+.vc .pl { width: 18px; height: 18px; border: 2px solid currentColor; text-align: center; line-height: 14px; font-size: 9px; flex: none; margin-right: 5px; }
+.vc .sg { flex: 1; height: 8px; display: flex; }
+.vc .sg i { flex: 1; margin-right: 1px; background: currentColor; opacity: .25; }
+.vc .sg i.on { opacity: 1; }
+.vc .tm { font-size: 10px; margin-left: 4px; flex: none; }
+.bb .tr { display: block; font-size: 11px; border-top: 1px dashed currentColor; margin-top: 3px; padding-top: 2px; }
+/* banner: the selected message continues below the screen */
+#cut { position: absolute; left: 0; right: 0; height: 14px; line-height: 13px; text-align: center; font-size: 10px; font-weight: bold;
+  background: var(--bg); border-top: 1px dotted var(--ink); display: none; z-index: 6; }
+
+/* ───────── input: emoji grid on the keypad ───────── */
+.emo { margin: 6px 6px 0; border: 2px solid var(--ink); background: var(--panel); }
+.emo div { display: inline-block; width: 33.33%; height: 40px; line-height: 40px; border: 1px dotted var(--mute); text-align: center;
+  font-size: 20px; position: relative; vertical-align: top; }
+.emo small { position: absolute; left: 3px; top: 0; line-height: 12px; font-size: 10px; color: var(--mute); }
+.tabs { display: flex; font-size: 11px; margin: 5px 6px 0; }
+.tabs span { flex: 1; text-align: center; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs .on { border-color: var(--ink); font-weight: bold; }
+
+/* image viewer: neutral background, no tint applied to the image */
+.iv { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background: #000; }
+.iv img { position: absolute; max-width: none; filter: none; opacity: 1; image-rendering: auto; }

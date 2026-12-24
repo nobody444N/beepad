@@ -1,0 +1,11 @@
+{
+  "name": "Hermes",
+  "description": "Text/voice chat with the Hermes AI agent",
+  "version": "1.0.0",
+  "launch_path": "/hermes/index.html",
+  "icons": { "56": "/shared/icons/hermes-56.png?v=2", "112": "/shared/icons/hermes-112.png?v=2", "128": "/shared/icons/hermes-128.png?v=2" },
+  "developer": { "name": "Beepad" },
+  "default_locale": "en",
+  "orientation": "portrait-primary",
+  "permissions": { "audio-capture": { "description": "Voice input (Whisper)" } }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "VeliBest",
+  "description": "Shared bikes: nearby stations, availability, map",
+  "version": "1.0.0",
+  "launch_path": "/velibest/index.html",
+  "icons": { "56": "/shared/icons/velibest-56.png?v=2", "112": "/shared/icons/velibest-112.png?v=2", "128": "/shared/icons/velibest-128.png?v=2" },
+  "developer": { "name": "Beepad" },
+  "default_locale": "en",
+  "orientation": "portrait-primary",
+  "permissions": { "geolocation": { "description": "Stations near you" } }
+}

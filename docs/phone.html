@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Put it on the phone — Beepad</title>
+<meta name="description" content="Three ways to get a hosted web app onto a KaiOS 2.5 phone: the browser, the one-tap install, and WebIDE over USB. Plus debug mode, permissions, and whether you need a jailbreak.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html">Overview</a>
+    <a href="install.html">1 &middot; Install the server</a>
+    <a href="phone.html" class="here">2 &middot; Put it on the phone</a>
+    <div class="sub">
+      <a href="#routes">Which route</a>
+      <a href="#browser">A &middot; The browser</a>
+      <a href="#onetap">B &middot; One-tap install</a>
+      <a href="#webide">C &middot; WebIDE over USB</a>
+      <a href="#jailbreak">Do I need a jailbreak?</a>
+      <a href="#permissions">Permissions</a>
+      <a href="#keys">Using the keypad</a>
+      <a href="#trouble">If it misbehaves</a>
+      <a href="#sources">Sources</a>
+    </div>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html">Messaging</a>
+    <a href="apps.html">The four extras</a>
+    <div class="lbl">Reference</div>
+    <a href="reference.html">Settings &amp; operations</a>
+  </nav>
+</aside>
+
+<div class="col">
+<main>
+<header class="phead">
+  <div class="eyebrow">Tutorial &middot; Step 2 of 2</div>
+  <h1>Put it on the phone</h1>
+  <p class="lead">Beepad is a <b>hosted</b> web app: the phone loads it from your own URL, nothing is copied onto the device. That changes what you have to do — and mostly, what you do <i>not</i> have to do.</p>
+</header>
+
+<section id="routes" class="first">
+  <div class="num">01</div>
+  <h2>Which route is yours</h2>
+  <p>Three ways in, from the simplest to the most involved. Try them in order; most people stop at A or B.</p>
+  <div class="cards">
+    <a class="c" href="#browser"><b>A &middot; Open it in the browser</b>Type the address, bookmark it. Works on every KaiOS 2.5 phone, no setup, no cable. The only thing you give up is a tile in the app list.</a>
+    <a class="c" href="#onetap"><b>B &middot; The one-tap install</b>The launcher offers to install itself as a real app. One keypress. Some firmwares refuse it — you lose nothing by trying.</a>
+    <a class="c" href="#webide"><b>C &middot; WebIDE over USB</b>The route KaiOS documents. A cable, an old Firefox, five minutes. Installs it as a proper app with its own icon.</a>
+  </div>
+  <div class="callout"><span class="k">No jailbreak, no root, no KaiStore</span><p>None of the three routes needs a modified phone. If you have read about OmniSD or Wallace Toolbox, see <a href="#jailbreak">the section below</a> — it explains what those are for and why they are not part of this.</p></div>
+</section>
+
+<section id="browser">
+  <div class="num">02</div>
+  <h2>Route A &middot; Just open it in the browser</h2>
+  <p class="lead">The fastest path, and the one that always works.</p>
+  <ol class="steps">
+    <li>Connect the phone to Wi-Fi or mobile data. Your server is reachable from the public Internet through Funnel, so no VPN is needed.</li>
+    <li>Open the <b>Browser</b> app.</li>
+    <li>Type your address: <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net</code>. Press <b>#</b> to switch between letters and digits; a long press on <b>1</b> gives you the dot and the dash. Expect a minute of typing — it only happens once.</li>
+    <li>The launcher appears. Enter your apps master password with <b>OK</b>.</li>
+    <li>Press the right soft key (<b>Options</b>) → <b>Add to Bookmarks</b> — and then, on most builds, <b>Add to Home Screen</b> from the same menu, which puts a shortcut among your apps.</li>
+  </ol>
+  <div class="tw"><table>
+    <tr><th>What you get</th><th>What you give up</th></tr>
+    <tr><td>Works on any stock KaiOS 2.5 phone, right now.</td><td>The browser chrome eats a few pixels of the 240&times;320 screen.</td></tr>
+    <tr><td>Updates are instant: you update the server, the phone follows.</td><td>Permission prompts (microphone, location) come back more often than for an installed app.</td></tr>
+    <tr><td>Nothing to uninstall. Delete the bookmark and it is gone.</td><td>No entry in the app list unless your build offers "Add to Home Screen".</td></tr>
+  </table></div>
+</section>
+
+<section id="onetap">
+  <div class="num">03</div>
+  <h2>Route B &middot; The one-tap install</h2>
+  <p class="lead">The launcher page carries an <b>Install</b> entry. When the firmware allows it, this is the whole procedure.</p>
+  <ol class="steps">
+    <li>Open your address in the browser as in route A.</li>
+    <li>In the launcher list, scroll to <b>Install app</b> and press <b>OK</b>.</li>
+    <li>KaiOS shows its own confirmation dialog. Accept it.</li>
+    <li>Leave the browser. Beepad is now in your app list with its icon.</li>
+  </ol>
+  <p>Behind the scenes this calls <code>navigator.mozApps.install()</code> with the URL of <code>manifest.webapp</code>, the standard Open Web Apps installation API that KaiOS 2.5 inherits from Firefox OS.</p>
+  <div class="callout warn"><span class="k">It may simply refuse</span><p>KaiOS does not document installing a hosted app from an arbitrary website, and the community has reported firmwares that only accept installs from KaiOS Technologies domains. If you get an error toast instead of the system dialog, nothing is broken and nothing was damaged — your firmware declines it. Fall back to route A, or go to route C for a real installed app.</p></div>
+</section>
+
+<section id="webide">
+  <div class="num">04</div>
+  <h2>Route C &middot; WebIDE over USB</h2>
+  <p class="lead">This is the path KaiOS's own developer documentation describes: "Using the WebIDE fill the Manifest URL to install and test it." It needs an old Firefox, because WebIDE was removed from modern ones.</p>
+
+  <h3>4.1 &middot; What to install on your computer</h3>
+  <div class="tw"><table>
+    <tr><th>Piece</th><th>Notes</th></tr>
+    <tr><td><b>Firefox 59 or older</b></td><td>WebIDE was dropped after 59. Many people use 49, or the 52.9 ESR build, which are stable for this. Install it <i>beside</i> your normal browser, in its own folder and with its own profile.</td></tr>
+    <tr><td><b>or Pale Moon 28.6.1</b></td><td>The last Pale Moon that still ships WebIDE. A tidy alternative if you would rather not keep an old Firefox around.</td></tr>
+    <tr><td><b>adb</b></td><td>Android platform-tools. On Debian/Ubuntu: <code>sudo apt install adb</code>.</td></tr>
+    <tr><td><b>A data USB cable</b></td><td>Charge-only cables are the single most common cause of "my phone does not show up".</td></tr>
+  </table></div>
+
+  <h3>4.2 &middot; Turn on debug mode on the phone</h3>
+  <p>On Nokia 6300 4G and 8000 4G (KaiOS 2.5.4), and on most 2.5 devices, the developer menu is hidden behind a dial code.</p>
+  <ol class="steps">
+    <li>Open the <b>Phone</b> (dialer) app.</li>
+    <li>Type <code>*#*#33284#*#*</code>. You do not press call — the code acts as you finish typing it.</li>
+    <li>A small <b>bug icon</b> appears in the status bar. That is debug mode: ADB and DevTools are now reachable over USB.</li>
+    <li>On some Spreadtrum-based devices you also need <code>*#*#0574#*#*</code> to switch the USB mode. Try without it first.</li>
+    <li>Plug the phone in. Check your computer sees it:</li>
+  </ol>
+  <div class="cb"><div class="bar"><span>on your computer</span><button>Copy</button></div><pre><code>adb devices        <span class="c"># one line with a serial and "device"</span></code></pre></div>
+  <p>Dial the same code again to turn debug mode back off when you are done. Leaving it on is not dangerous, but it keeps the debugger socket open to anything you plug the phone into.</p>
+
+  <h3>4.3 &middot; Forward the debugger socket</h3>
+  <div class="cb"><div class="bar"><span>on your computer</span><button>Copy</button></div><pre><code>adb forward tcp:6000 localfilesystem:/data/local/debugger-socket</code></pre></div>
+  <p>Re-run this after every unplug, reboot, or <code>adb kill-server</code>.</p>
+
+  <h3>4.4 &middot; Connect WebIDE and install</h3>
+  <ol class="steps">
+    <li>In the old Firefox, open the menu → <b>Web Developer</b> → <b>WebIDE</b> (or press <b>Shift+F8</b>).</li>
+    <li>Top right, under <b>Remote Runtime</b>, choose <b>localhost:6000</b>. The phone may ask you to accept the connection — accept it on the handset.</li>
+    <li>Top left, <b>Open App</b> → <b>Install hosted app</b>, and paste the manifest URL:
+      <div class="cb"><div class="bar"><span>manifest URL</span><button>Copy</button></div><pre><code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net/manifest.webapp</code></pre></div>
+    </li>
+    <li>Press the <b>Install and Run</b> (play) button. The app launches on the phone and stays in its app list.</li>
+    <li>The vault ships its own manifest, if you published it on 8443:
+      <code>https://&lt;machine&gt;.&lt;tailnet&gt;.ts.net:8443/manifest.webapp</code>.</li>
+  </ol>
+  <p>With the runtime connected you also get the full DevTools against the phone: console, network, inspector. That is how the screenshots on this site were checked.</p>
+  <div class="callout"><span class="k">The MIME type matters</span><p>The manifest must be served as <code>application/x-web-app-manifest+json</code> or KaiOS refuses it with a vague error. Beepad's backend already sets it, and GitHub Pages does too. If you put the manifest behind another web server, check that header first.</p></div>
+  <p>Other community tools do the same job if WebIDE will not cooperate: <b>Gdeploy</b>, and <b>Make KaiOS Install</b>, which installs both packaged and hosted apps.</p>
+</section>
+
+<section id="jailbreak">
+  <div class="num">05</div>
+  <h2>Do I need a jailbreak?</h2>
+  <p class="lead">No. Not for Beepad. It is worth understanding why, because most KaiOS tutorials online are about something else.</p>
+
+  <h3>What people mean by "jailbreaking" a KaiOS phone</h3>
+  <p>KaiOS apps come in three trust levels: <b>web</b> (what a website can do), <b>privileged</b> (contacts, SMS, the file system), and <b>certified</b> (the dialer, the settings). The KaiStore only signs the first two, and only for approved developers. "Jailbreaking" is the community's way of installing <i>your own privileged</i> apps on a phone you own. In practice it means one of:</p>
+  <div class="tw"><table>
+    <tr><th>Tool</th><th>What it does</th><th>Needed for Beepad?</th></tr>
+    <tr><td><b>OmniSD</b></td><td>Installs a privileged app that can then sideload other privileged apps from the SD card. Enabling it requires a privileged factory reset.</td><td><b>No</b></td></tr>
+    <tr><td><b>Wallace / Wallace Toolbox</b></td><td>Toggles the developer menu, ADB and DevTools, and grants privileges to installed apps.</td><td><b>No</b></td></tr>
+    <tr><td><b>W2D (Wallace to Developer)</b></td><td>A variation on the same idea for newer builds.</td><td><b>No</b></td></tr>
+    <tr><td><b>Rooting</b> (replacing the boot partition)</td><td>Real root on the device. On Nokia 6300 4G / 8000 4G this is done by flashing a patched boot image.</td><td><b>No</b></td></tr>
+  </table></div>
+  <p>Beepad is an ordinary <b>web-level hosted app</b>. Everything it uses — HTTPS, the microphone, geolocation, local storage — is what a web page is allowed to do. It never touches your contacts, your SMS or the file system. That is precisely why there is nothing to unlock.</p>
+
+  <div class="callout stop"><span class="k">If you plan to root anyway, know the cost</span>
+    <p>The community documentation for the Nokia 6300 4G and 8000 4G is explicit: replacing the boot partition <b>voids the warranty and blocks over-the-air updates</b>. Some procedures install a custom recovery that replaces itself at the next normal boot, and a mistake there can brick the handset. US models are reported not to work with these methods. Doro devices need a separate FFBM mode. None of this is reversible from the phone.</p>
+    <p>If you want it anyway — for privileged apps, not for Beepad — read BananaHackers in full first and accept that you may end up with an expensive paperweight. It is your phone and your call, but Beepad does not ask it of you.</p>
+  </div>
+
+  <h3>When a jailbreak would actually buy you something</h3>
+  <p>Only if you wanted to go beyond what Beepad does: replace the SMS app, read your contacts from a web app, run a background service that keeps a socket open while the screen is off, or sideload packaged apps without a cable. Beepad deliberately stays on the other side of that line, so a stock phone and a stock firmware are enough.</p>
+</section>
+
+<section id="permissions">
+  <div class="num">06</div>
+  <h2>Permissions the phone will ask for</h2>
+  <p>All of these are prompted on first use, and all of them are refusable — the app degrades instead of breaking.</p>
+  <div class="tw"><table>
+    <tr><th>Permission</th><th>Used by</th><th>If you refuse</th></tr>
+    <tr><td><b>Microphone</b></td><td>Voice messages and dictation in Messaging and in the AI chat.</td><td>Type instead. Everything else is unaffected.</td></tr>
+    <tr><td><b>Geolocation</b></td><td>Nearby bike stations, nearby transit stops, map centring.</td><td>Those apps fall back to the <code>HOME_LAT</code>/<code>HOME_LON</code> you set in <code>.env</code>.</td></tr>
+    <tr><td><b>Camera</b></td><td>Taking a photo to send in a chat.</td><td>You can still send text, voice and emoji.</td></tr>
+    <tr><td><b>Storage</b></td><td>The session cookie and small caches.</td><td>You get logged out every time. Allow this one.</td></tr>
+  </table></div>
+  <p><b>They are only ever asked over HTTPS.</b> On a plain <code>http://</code> address KaiOS silently denies the microphone and the position, which is the single best reason to go through Funnel rather than a LAN IP.</p>
+</section>
+
+<section id="keys">
+  <div class="num">07</div>
+  <h2>Using it on a keypad</h2>
+  <p class="lead">Every screen follows the same grammar, so once you have it, you have it everywhere.</p>
+  <div class="tw"><table>
+    <tr><th>Key</th><th>Everywhere</th></tr>
+    <tr><td><b>Up / Down</b></td><td>Move through the list. The selected row is inverted.</td></tr>
+    <tr><td><b>OK</b> (centre)</td><td>Open, confirm, send.</td></tr>
+    <tr><td><b>Left soft key</b></td><td>The contextual action named at the bottom left of the screen.</td></tr>
+    <tr><td><b>Right soft key</b></td><td>Back, or Cancel. Never destructive.</td></tr>
+    <tr><td><b>Back / Hang-up</b></td><td>Up one screen. From the top screen, leaves the app.</td></tr>
+    <tr><td><b>*</b> and <b>#</b></td><td>Page up and page down in long lists and long messages.</td></tr>
+    <tr><td><b>1</b>&ndash;<b>9</b></td><td>Jump straight to that row of a menu. Fastest way to get around.</td></tr>
+  </table></div>
+  <p>Per-screen keys for the messaging app are listed in <a href="beeper.html#keys">Messaging</a>; the extras repeat the same conventions.</p>
+  <div class="thumbs">
+    <figure><img src="img/login.png" alt="The login screen on the phone"><figcaption>One password opens the launcher.</figcaption></figure>
+    <figure><img src="img/beeper-rooms.png" alt="The chat list"><figcaption>Lists are numbered: press 3 for the third row.</figcaption></figure>
+    <figure><img src="img/beeper-voice.png" alt="Recording a voice message"><figcaption>Hold to record, OK to send.</figcaption></figure>
+  </div>
+</section>
+
+<section id="trouble">
+  <div class="num">08</div>
+  <h2>If the phone misbehaves</h2>
+  <div class="tw"><table>
+    <tr><th>What you see</th><th>What it is</th></tr>
+    <tr><td>The page will not load at all</td><td>Check the address in a desktop browser first. If it works there, the phone is on a network that blocks it — switch between Wi-Fi and mobile data to find out which.</td></tr>
+    <tr><td>Certificate warning</td><td>Funnel's certificate is valid; a warning means you typed an IP or a plain <code>http://</code> address. Use the full <code>.ts.net</code> name.</td></tr>
+    <tr><td>The password is accepted, then asked again</td><td>Cookies are being dropped. You are on <code>http</code> with <code>COOKIE_SECURE=true</code>, or storage is denied for the site.</td></tr>
+    <tr><td>Microphone does nothing</td><td>HTTPS missing, or the permission was refused once and remembered. In the browser: Options → Settings → clear permissions for the site, then reload.</td></tr>
+    <tr><td>Install refused</td><td>Expected on some firmwares — see <a href="#onetap">route B</a>. Use route A or C.</td></tr>
+    <tr><td><code>adb devices</code> is empty</td><td>Charge-only cable, or debug mode off. Re-dial <code>*#*#33284#*#*</code> and look for the bug icon.</td></tr>
+    <tr><td>WebIDE finds no runtime</td><td>Re-run the <code>adb forward</code> command; it does not survive an unplug. Then check you are really on Firefox 59 or older.</td></tr>
+    <tr><td>Everything is slow</td><td>Normal on first load — the app is a few hundred kilobytes over a 3G link. Subsequent loads come from cache.</td></tr>
+  </table></div>
+  <p>Server-side symptoms (empty chat list, <code>[encrypted message]</code>, no voice) are in <a href="reference.html#trouble">the reference</a>.</p>
+</section>
+
+<section id="sources">
+  <div class="num">09</div>
+  <h2>Where this comes from</h2>
+  <p>So you can check any of it yourself, and so you know what is official and what is community knowledge.</p>
+  <ul>
+    <li><a href="https://developer.kaiostech.com/docs/sfp-2.5/getting-started/build-your-first-hosted-app/hosted-app">KaiOS developer documentation &mdash; hosted apps</a>. Official. The source for the manifest URL install and the MIME type.</li>
+    <li><a href="https://sites.google.com/view/bananahackers/development/debug-mode">BananaHackers &mdash; debug mode</a>. Community. The source for <code>*#*#33284#*#*</code> and the bug icon.</li>
+    <li><a href="https://sites.google.com/view/bananahackers/development/webide">BananaHackers &mdash; WebIDE</a>. Community. Firefox versions, <code>adb forward</code>, Pale Moon.</li>
+    <li><a href="https://sites.google.com/view/bananahackers/root/nokia-8000-4g-nokia-6300-4g-2020">BananaHackers &mdash; Nokia 6300 4G / 8000 4G</a>. Community. The rooting procedure and its risks.</li>
+  </ul>
+  <p>The community pages are undated and describe specific firmware builds. Yours may differ. Nothing on this page modifies your phone except turning debug mode on, which the same dial code turns back off.</p>
+
+  <div class="next">
+    <a href="beeper.html"><span>Now use it</span><b>Messaging, in depth</b>Chats, voice, photos, emoji, and the keys for each screen.</a>
+    <a href="apps.html"><span>Also</span><b>The four extras</b>AI chat, vault, bikes, transit &mdash; and how to configure each.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Not affiliated with Beeper, Nokia or KaiOS Technologies.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>

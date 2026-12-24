@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The four extras — Beepad</title>
+<meta name="description" content="Hermes AI chat, the password and 2FA vault, shared bikes and Paris transit: what each small app does on a KaiOS phone, and exactly how to configure it.">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="burger" id="burger">Menu</button>
+<div class="wrap">
+<aside id="side">
+  <a class="logo" href="index.html"><img src="img/logo.png" alt=""><span><b>Beepad</b><i>Beeper for KaiOS</i></span></a>
+  <nav id="nav">
+    <div class="lbl">Start</div>
+    <a href="index.html">Overview</a>
+    <a href="install.html">1 &middot; Install the server</a>
+    <a href="phone.html">2 &middot; Put it on the phone</a>
+    <div class="lbl">Apps</div>
+    <a href="beeper.html">Messaging</a>
+    <a href="apps.html" class="here">The four extras</a>
+    <div class="sub">
+      <a href="#hermes">Hermes &middot; AI chat</a>
+      <a href="#mcp">&nbsp;&nbsp;Giving it tools</a>
+      <a href="#vault">Vault &middot; passwords &amp; 2FA</a>
+      <a href="#import">&nbsp;&nbsp;Importing</a>
+      <a href="#velibest">VeliBest &middot; bikes</a>
+      <a href="#idfm">IDFM &middot; Paris transit</a>
+      <a href="#pick">Keeping only some</a>
+    </div>
+    <div class="lbl">Reference</div>
+    <a href="reference.html">Settings &amp; operations</a>
+  </nav>
+</aside>
+
+<div class="col">
+<main>
+<header class="phead">
+  <div class="eyebrow">Also included</div>
+  <h1>The four extras</h1>
+  <p class="lead">Messaging is the point of Beepad. These four ride along in the same bundle, share the same login and the same keypad grammar, and each one is optional.</p>
+  <div class="cards">
+    <a class="c" href="#hermes"><span class="ic"><img src="img/icons/hermes-128.png" alt=""></span><b>Hermes</b>Your own AI agent, by voice or by keypad.</a>
+    <a class="c" href="#vault"><span class="ic"><img src="img/icons/vault-128.png" alt=""></span><b>Vault</b>Passwords and 2FA codes, encrypted at rest.</a>
+    <a class="c" href="#velibest"><span class="ic"><img src="img/icons/velibest-128.png" alt=""></span><b>VeliBest</b>Nearby shared bikes, ranked.</a>
+    <a class="c" href="#idfm"><span class="ic"><img src="img/icons/idfm-128.png" alt=""></span><b>IDFM</b>Live Paris-region transit.</a>
+  </div>
+</header>
+
+<section id="hermes" class="first">
+  <div class="apph"><img src="img/icons/hermes-128.png" alt=""><div><span>Extra 01</span><h2>Hermes &mdash; your AI, on a keypad</h2></div></div>
+  <p class="lead">A chat client for any OpenAI-compatible endpoint. Type or dictate a question, get the answer read aloud. Beepad provides no model and no key &mdash; it talks to whatever you point it at.</p>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/hermes-chat.png" alt="Hermes answering" loading="lazy"></div><figcaption><b>Answering</b>Ask by voice, listen to the reply.</figcaption></figure>
+  </div>
+
+  <h3>Configure it</h3>
+  <p>Three keys in <code>.env</code>, or the <code>api</code> step of the wizard, which tests them against the live endpoint before saving:</p>
+  <div class="cb"><div class="bar"><span>.env</span><button>Copy</button></div><pre><code>HERMES_BASE_URL=http://host.docker.internal:8642/v1   <span class="c"># must end in /v1</span>
+HERMES_API_KEY=sk-...
+HERMES_MODEL=hermes-agent</code></pre></div>
+  <div class="cb"><div class="bar"><span>or, interactively</span><button>Copy</button></div><pre><code>docker compose --profile setup run --rm setup --only api
+docker compose up -d backend</code></pre></div>
+  <div class="tw"><table>
+    <tr><th>Key</th><th>What to put in it</th></tr>
+    <tr><td><code>HERMES_BASE_URL</code></td><td>Any OpenAI-compatible base URL ending in <code>/v1</code>. An agent on the same host: <code>http://host.docker.internal:8642/v1</code>. A LAN machine: its IP. A hosted provider: their documented base URL.</td></tr>
+    <tr><td><code>HERMES_API_KEY</code></td><td>The key for that endpoint. Local runtimes often accept any non-empty string.</td></tr>
+    <tr><td><code>HERMES_MODEL</code></td><td>The model name that endpoint expects, exactly as it spells it.</td></tr>
+  </table></div>
+  <div class="callout"><span class="k">Nothing configured?</span><p>Hermes still appears in the launcher and tells you it has no endpoint. The other apps are unaffected. Leave the three keys empty if you do not want it.</p></div>
+
+  <h4>On the phone</h4>
+  <ul>
+    <li><kbd>1</kbd> write a message, <kbd>OK</kbd> send.</li>
+    <li>Hold the left soft key to dictate instead of typing &mdash; same whisper.cpp as the messaging app.</li>
+    <li><kbd>OK</kbd> on an answer reads it aloud through Piper.</li>
+    <li>Replies stream in as they arrive, so you are not staring at a blank screen.</li>
+  </ul>
+</section>
+
+<section id="mcp">
+  <div class="num">Extra 01 &middot; going further</div>
+  <h2>Giving the agent tools</h2>
+  <p class="lead">The backend also exposes an <b>MCP server</b>, so your agent can act on your own data instead of only talking.</p>
+  <div class="tw"><table>
+    <tr><th>The agent can</th><th>It cannot</th></tr>
+    <tr><td>List your chats and read recent messages</td><td rowspan="4">Touch the vault. The vault is a separate service with its own password, its own network and no MCP tool at all &mdash; by design.</td></tr>
+    <tr><td>Send a message to a chat</td></tr>
+    <tr><td>Query nearby bike stations</td></tr>
+    <tr><td>Query transit departures</td></tr>
+  </table></div>
+  <div class="cb"><div class="bar"><span>.env</span><button>Copy</button></div><pre><code>MCP_PORT=8765
+MCP_BIND=127.0.0.1        <span class="c"># keep it on the host</span>
+MCP_TOKEN=&lt;openssl rand -hex 24&gt;
+INTERNAL_TOKEN=&lt;openssl rand -hex 24&gt;</code></pre></div>
+  <p>The wizard generates both tokens in its <code>secrets</code> step and then prints the exact configuration block to paste into your agent. A request without the bearer token gets a <code>401</code> &mdash; which is also how you check the endpoint is alive:</p>
+  <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>curl -s -o /dev/null -w "%{http_code}\n" -X POST http://127.0.0.1:8765/mcp   <span class="c"># 401 = up</span></code></pre></div>
+  <div class="callout warn"><span class="k">Never publish port 8765</span><p>It is the one endpoint that can read and send your messages with a single static token. Keep <code>MCP_BIND=127.0.0.1</code>, and if your agent runs in Docker, give it the bridge address (<code>docker network inspect bridge</code>, often <code>172.17.0.1</code>) rather than exposing it further.</p></div>
+</section>
+
+<section id="vault">
+  <div class="apph"><img src="img/icons/vault-128.png" alt=""><div><span>Extra 02</span><h2>Vault &mdash; passwords and 2FA</h2></div></div>
+  <p class="lead">Your passwords and your TOTP codes on the phone, encrypted at rest, in a service deliberately walled off from everything else.</p>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/vault-login.png" alt="Vault unlock screen" loading="lazy"></div><figcaption><b>Unlock</b>Its own master password, never the apps one.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/vault-totp.png" alt="2FA codes" loading="lazy"></div><figcaption><b>2FA codes</b>Computed server-side; the secret never reaches the phone.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/vault-passwords.png" alt="Password list" loading="lazy"></div><figcaption><b>Passwords</b>Searchable, with a reveal that times out.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/vault-generator.png" alt="Password generator" loading="lazy"></div><figcaption><b>Generator</b>Length and character classes on the keypad.</figcaption></figure>
+  </div>
+
+  <div class="thumbs">
+    <figure><img src="img/vault-menu.png" alt="The vault menu"><figcaption>Passwords, codes, generator.</figcaption></figure>
+    <figure><img src="img/vault-entry.png" alt="A password entry"><figcaption>Reveal, copy, edit &mdash; the reveal times out.</figcaption></figure>
+  </div>
+
+  <h3>How it is isolated</h3>
+  <ul>
+    <li>A <b>separate container</b>, on its own Docker network, with its own volume (<code>./data/vault</code>) and its own port.</li>
+    <li>A <b>second master password</b>, distinct from the apps one. The wizard refuses to reuse the first.</li>
+    <li><b>AES-256-GCM</b> at rest; the key is derived from the master password and kept in memory only. Stop the container and the plaintext is nowhere.</li>
+    <li>It uses <b>no cookie</b>, so even on a shared hostname the backend cannot receive its token.</li>
+    <li>It <b>re-locks itself</b> after fifteen minutes (<code>VAULT_UNLOCK_MINUTES</code>).</li>
+    <li>No MCP tool and no backend route can read it.</li>
+  </ul>
+  <div class="cb"><div class="bar"><span>.env</span><button>Copy</button></div><pre><code>VAULT_PORT=8081
+VAULT_BIND=0.0.0.0              <span class="c"># 127.0.0.1 to keep it off the LAN too</span>
+VAULT_MASTER_PASSWORD_HASH=     <span class="c"># written by the wizard</span>
+VAULT_SESSION_SECRET=           <span class="c"># written by the wizard</span>
+VAULT_UNLOCK_MINUTES=15</code></pre></div>
+  <div class="callout stop"><span class="k">Never change the vault password once entries exist</span><p>The encryption key is derived from it. Changing the hash in <code>.env</code> does not re-encrypt anything &mdash; it makes the existing entries unreadable, permanently. Decide the password before you import.</p></div>
+  <p>Publishing it is a separate decision from publishing the apps. Give it Funnel on 8443 if you want it on the move; leave it on the LAN if you would rather it never faced the Internet. See <a href="install.html#funnel">step 06</a>.</p>
+</section>
+
+<section id="import">
+  <div class="num">Extra 02 &middot; migrating in</div>
+  <h2>Importing from Proton Pass and 2FAS</h2>
+  <ol class="steps">
+    <li>Export from your current manager: Proton Pass gives a <code>.json</code>, 2FAS gives a <code>.2fas</code> or a <code>.json</code>.</li>
+    <li>Copy the files into <code>import/</code> at the root of the project. That folder is empty in the repository and ignored by git.</li>
+    <li>Run the matching wizard steps:
+      <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose --profile setup run --rm setup --only proton --only 2fas</code></pre></div>
+    </li>
+    <li>Check the counts it reports, then open the vault on the phone and confirm a couple of entries.</li>
+    <li>Destroy the exports &mdash; they are plaintext copies of everything you own:
+      <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>shred -u import/*</code></pre></div>
+    </li>
+  </ol>
+  <div class="callout warn"><span class="k">Those files are the crown jewels</span><p>Between the export and the <code>shred</code>, your entire password database sits unencrypted on disk. Do it in one sitting, on a machine you trust, and do not leave the files in a synced folder.</p></div>
+</section>
+
+<section id="velibest">
+  <div class="apph"><img src="img/icons/velibest-128.png" alt=""><div><span>Extra 03</span><h2>VeliBest &mdash; shared bikes</h2></div></div>
+  <p class="lead">Nearby stations ranked by what you actually need: a bike now, or a dock now. The map is rendered by your server in LCD green so it stays readable on the handset.</p>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/velibest-menu.png" alt="VeliBest menu" loading="lazy"></div><figcaption><b>Menu</b>Nearby, map, search, favourites.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/velibest-nearby.png" alt="Nearby stations" loading="lazy"></div><figcaption><b>Nearby</b>Distance, bearing, bikes, docks, a single score.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/velibest-map.png" alt="Station map" loading="lazy"></div><figcaption><b>Map</b>Tiles fetched, recoloured and cached by your server.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/velibest-details.png" alt="Station details" loading="lazy"></div><figcaption><b>Station</b>Mechanical and electric counts, free docks.</figcaption></figure>
+  </div>
+  <div class="cb"><div class="bar"><span>.env</span><button>Copy</button></div><pre><code>VELIBEST_API=https://tdqr.ovh/api
+HOME_LAT=48.8566                 <span class="c"># fallback when the phone refuses GPS</span>
+HOME_LON=2.3522
+TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png
+TILE_CACHE_MB=100</code></pre></div>
+  <div class="tw"><table>
+    <tr><th>Key</th><th>What it does</th></tr>
+    <tr><td><code>VELIBEST_API</code></td><td>The station and per-bike data source. Point it elsewhere for another city's feed.</td></tr>
+    <tr><td><code>HOME_LAT</code> / <code>HOME_LON</code></td><td>Where the map opens when geolocation is unavailable or refused. Also used by the transit app.</td></tr>
+    <tr><td><code>TILE_URL</code></td><td>The map tile template. Tiles are fetched by your server, recoloured, and cached on disk &mdash; the phone never talks to the tile server.</td></tr>
+    <tr><td><code>TILE_CACHE_MB</code></td><td>Disk budget for that cache, in megabytes. Oldest tiles are evicted first.</td></tr>
+  </table></div>
+  <div class="callout"><span class="k">Be a good citizen with tiles</span><p>The default points at OpenStreetMap's public tile servers, whose <a href="https://operations.osmfoundation.org/policies/tiles/">usage policy</a> covers light personal use only. For anything heavier, run your own tile server and change <code>TILE_URL</code>.</p></div>
+</section>
+
+<section id="idfm">
+  <div class="apph"><img src="img/icons/idfm-128.png" alt=""><div><span>Extra 04</span><h2>IDFM &mdash; Paris-region transit</h2></div></div>
+  <p class="lead">The one openly regional app of the set: live departures, lines and stop maps for &Icirc;le-de-France. Useless elsewhere, and honest about it.</p>
+  <div class="devices">
+    <figure><div class="device"><img class="screen" src="img/idfm-menu.png" alt="IDFM menu" loading="lazy"></div><figcaption><b>Menu</b>Search, lines, departures, routes.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/idfm-types.png" alt="Transport modes" loading="lazy"></div><figcaption><b>Modes</b>Metro, RER, tram, bus, train.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/idfm-lines.png" alt="Line picker" loading="lazy"></div><figcaption><b>Lines</b>Pick a line, then a stop.</figcaption></figure>
+    <figure><div class="device"><img class="screen" src="img/idfm-map.png" alt="Stop map" loading="lazy"></div><figcaption><b>Map</b>Stops around you, same tile pipeline.</figcaption></figure>
+  </div>
+
+  <h3>Getting a PRIM key, step by step</h3>
+  <ol class="steps">
+    <li>Go to <a href="https://prim.iledefrance-mobilites.fr">prim.iledefrance-mobilites.fr</a> and create an account. It is free, and run by the regional transport authority.</li>
+    <li>Sign in, open your profile, and find the API key section.</li>
+    <li>Generate a key for the real-time departures API, and copy it.</li>
+    <li>Give it to the wizard, which tests it before saving:
+      <div class="cb"><div class="bar"><span>on the server</span><button>Copy</button></div><pre><code>docker compose --profile setup run --rm setup --only api
+docker compose up -d backend</code></pre></div>
+      or set <code>IDFM_PRIM_KEY=</code> in <code>.env</code> by hand.</li>
+  </ol>
+  <p>Without a key, search and the maps still work; only live departures are unavailable. With one, a departure board covers the next two hours on the chosen line, with platform, delay, cancellation and train number.</p>
+  <div class="callout"><span class="k">Outside &Icirc;le-de-France</span><p>Nothing to configure &mdash; just leave <code>IDFM_PRIM_KEY</code> empty, or drop the app as described below. The smoke test will report the two IDFM checks as failed; that is expected without a key.</p></div>
+</section>
+
+<section id="pick">
+  <div class="num">Housekeeping</div>
+  <h2>Keeping only the ones you want</h2>
+  <p>The launcher lists whatever is deployed. Three ways to trim it:</p>
+  <ul>
+    <li><b>Leave it unconfigured.</b> No key, no endpoint: the app says so and stays out of your way. Nothing breaks.</li>
+    <li><b>Do not install it on the phone.</b> Each app has its own manifest, so you can install only the ones you use and reach the rest through the launcher in the browser.</li>
+    <li><b>Remove it from the launcher.</b> Delete its entry from the app list in <code>web/index.html</code> and restart the backend.</li>
+  </ul>
+  <p>The vault is the one you may want to go the other way with: keep it, but publish it only on your LAN.</p>
+
+  <div class="next">
+    <a href="reference.html"><span>Next</span><b>Settings &amp; operations</b>Every key in <code>.env</code>, updates, backups, troubleshooting, uninstall.</a>
+    <a href="beeper.html"><span>Back to</span><b>Messaging</b>The app the rest of this exists for.</a>
+  </div>
+</section>
+
+<footer>
+  <p><b>Beepad.</b> An unofficial, self-hosted Beeper client for KaiOS 2.5 feature phones. Not affiliated with Beeper, &Icirc;le-de-France Mobilit&eacute;s or KaiOS Technologies.</p>
+</footer>
+</main>
+</div>
+</div>
+<script src="doc.js"></script>
+</body>
+</html>
